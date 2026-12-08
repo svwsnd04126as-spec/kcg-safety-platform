@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="중앙해양특수구조단 위험평가·위험 인식 지원 대시보드 — 제10장 연구자 응용 도구">
+  <title>CH10 | 위험평가·위험 인식 지원 대시보드</title>
+  <style>
+    :root{--navy:#142938;--navy2:#1e4051;--teal:#057d76;--teal2:#0e6965;--cyan:#caece5;--bg:#f1f5f6;--surface:#fff;--muted:#59717f;--line:#d9e4e8;--text:#182d3b;--red:#b83e42;--orange:#a55d18;--blue:#365f97;--radius:16px;--shadow:0 7px 26px rgba(22,46,61,.06)}
+    *,*:before,*:after{box-sizing:border-box}
+    html{scroll-behavior:smooth} body{margin:0;color:var(--text);background:var(--bg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
+    button,input,select,textarea{font:inherit} button{cursor:pointer} button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #37afa1;outline-offset:2px}
+    .shell{max-width:1320px;margin:0 auto;padding:0 22px 65px}
+    .hero{background:linear-gradient(115deg,#122f40 0%,#173b4a 56%,#0d6d68 120%);color:#fff;box-shadow:0 12px 30px rgba(23,58,70,.12)}
+    .hero-inner{max-width:1320px;margin:auto;padding:31px 22px 27px}
+    .eyebrow{display:flex;align-items:center;gap:9px;color:#9be8d2;font-size:11px;font-weight:800;letter-spacing:.11em}
+    .brand-dot{display:inline-block;border:2px solid #8ddac4;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 4px rgba(140,229,202,.11)}
+    h1{font-size:clamp(24px,3.2vw,37px);letter-spacing:-.045em;line-height:1.29;margin:9px 0 6px}
+    .hero p{max-width:880px;font-size:13px;color:#d0e7e9;margin:8px 0}
+    .hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .hero-tags span{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);padding:5px 10px;border-radius:40px;font-size:11px;color:#e1f4f2}
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:20px 0}
+    .btn{border:1px solid var(--line);padding:9px 13px;background:#fff;border-radius:10px;color:var(--navy);font-weight:750;font-size:12px;display:inline-flex;gap:7px;align-items:center;justify-content:center;min-height:40px;transition:background .15s}
+    .btn:hover{background:#ecf7f5}.btn-primary{background:var(--teal);color:#fff;border-color:var(--teal)}.btn-primary:hover{background:#086760}.btn-danger{color:#a33436;border-color:#f0cbcd}.btn-danger:hover{background:#fff3f3}.btn-tiny{padding:6px 10px;min-height:33px;font-size:11px}
+    .fill{flex:1}.status{color:var(--muted);font-size:12px}.status strong{color:var(--teal)}
+    .stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}
+    .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px 18px}
+    .stat label{display:block;color:var(--muted);font-size:12px;font-weight:700}
+    .stat .number{font-size:29px;font-weight:850;letter-spacing:-.06em;line-height:1.6;font-variant-numeric:tabular-nums}
+    .stat small{font-size:11px;color:var(--muted)}
+    .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);gap:18px;align-items:start}
+    .stack{display:grid;gap:18px}.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0;overflow:hidden}
+    .card-header{padding:20px 21px 14px;display:flex;justify-content:space-between;gap:12px;align-items:start}.card h2{font-size:18px;letter-spacing:-.03em;line-height:1.45;margin:0}.muted{color:var(--muted)}.sub{margin:5px 0 0;font-size:12px;color:var(--muted)}
+    .card-body{padding:0 21px 22px}.mini-chip{background:#e6f4f1;color:#046e62;border:1px solid #cbe5df;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.full{grid-column:1/-1}
+    .field label,.form-heading{display:block;margin:0 0 5px;font-weight:800;font-size:12px;color:#284656}
+    input[type=text],input[type=search],select,textarea{display:block;width:100%;border:1px solid #c8d8de;border-radius:9px;background:#fff;color:var(--text);padding:10px 11px;min-height:42px;outline:none}
+    textarea{resize:vertical;min-height:70px;line-height:1.55} input::placeholder,textarea::placeholder{color:#8a9da6}
+    .form-sub{display:flex;align-items:center;gap:8px;margin:15px 0 9px;color:#436171;font-size:12px;font-weight:800}.form-sub:before{content:"";width:4px;height:15px;background:var(--teal);border-radius:3px}
+    .score-preview{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;background:#f1f7f8;border:1px dashed #bcd3d9;border-radius:12px;padding:11px 13px;margin:14px 0 12px}
+    .score-preview strong{font-size:19px}.inline-actions{display:flex;gap:7px;flex-wrap:wrap}
+    .note{background:#f6f8f9;border-left:3px solid #93adb9;border-radius:7px;padding:10px 12px;margin:11px 0;color:#4b6371;font-size:11px}
+    .map-controls{display:flex;flex-wrap:wrap;gap:7px;padding:0 21px 5px;align-items:center}.toggle{font-size:12px;border:1px solid #cadbdf;background:#fff;color:#527080;padding:7px 10px;border-radius:8px;font-weight:700}.toggle[aria-pressed=true]{background:var(--navy2);border-color:var(--navy2);color:#fff}
+    .map-wrap{padding:5px 14px 7px;text-align:center}.map-wrap svg{display:block;width:100%;max-width:690px;margin:auto;height:auto;touch-action:manipulation}
+    .map-cell{stroke:white;stroke-width:3}.axis-title{font-size:15px;fill:#415e6f;font-weight:800}.tick{font-size:15px;fill:#5a7380;font-weight:700}.map-point{cursor:pointer}.map-point circle{stroke:#fff;stroke-width:2.5;transition:r .15s,stroke-width .15s}.map-point:hover circle,.map-point:focus circle{stroke:#082e3b;stroke-width:4;r:12}.map-point text{fill:#fff;font-size:10px;font-weight:800;pointer-events:none}.map-empty{fill:#516e7a;font-size:16px;font-weight:700}
+    .legend{display:flex;flex-wrap:wrap;gap:7px 17px;align-items:center;padding:5px 21px 15px;font-size:11px;color:#58727d}.legend span{display:flex;align-items:center;gap:5px}.swatch{height:12px;width:12px;border-radius:3px;border:1px solid rgba(10,45,54,.10)}
+    .risk-list{padding:2px 21px 23px}.risk-controls{display:flex;gap:9px;flex-wrap:wrap;margin:6px 0 12px}.risk-controls input{flex:1;min-width:180px}.risk-controls select{width:auto;min-width:135px}
+    .risk-row{border:1px solid #e0e8ec;border-radius:11px;padding:11px 12px;display:flex;align-items:center;gap:11px;margin-top:8px}
+    .risk-score{min-width:49px;height:47px;border-radius:9px;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.2;color:#fff;font-weight:800;font-size:19px;flex-shrink:0}
+    .risk-score small{font-size:9px;font-weight:700;opacity:.9}.risk-info{flex:1;min-width:0}.risk-title{font-weight:800;font-size:13px;overflow-wrap:anywhere}.risk-meta{font-size:11px;color:var(--muted);margin-top:3px}.risk-buttons{display:flex;gap:5px;flex-wrap:wrap}
+    .empty{padding:23px 8px;text-align:center;color:#718792;font-size:13px}.empty strong{display:block;color:#4b6572;margin-bottom:4px}
+    .step-head{display:flex;gap:12px;align-items:center;padding:0 21px 15px}.progress{height:13px;background:#e5eeee;overflow:hidden;border-radius:20px;flex:1}.progress > div{height:100%;width:0;background:linear-gradient(90deg,#087f77,#39b7a6);border-radius:20px;transition:width .2s}.percent{font-weight:850;font-size:18px;color:var(--teal);white-space:nowrap;min-width:53px;text-align:right;font-variant-numeric:tabular-nums}
+    .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 21px 21px}.step{border:1px solid #dae6e8;border-radius:11px;padding:12px;background:#fff}.step.checked{background:#f0f9f6;border-color:#b4dfd3}
+    .step-label{display:flex;align-items:flex-start;gap:9px;margin:0 0 6px;cursor:pointer}.step-label input{margin:4px 0 0;accent-color:var(--teal);width:16px;height:16px;flex-shrink:0}.step-number{font-size:10px;font-weight:850;color:var(--teal);display:block}.step-label strong{font-size:12px;display:block;line-height:1.35}.step-hint{font-size:11px;color:var(--muted);margin:6px 0 9px;line-height:1.5}.step textarea{font-size:11px;min-height:68px;padding:8px;background:#fff}
+    .settings{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+    .explain{padding:0 21px 22px;font-size:12px;color:#4e6775}.explain p{margin:7px 0}.reference{margin:18px 0 0;padding:14px 17px;border:1px solid #d4e5e3;border-radius:13px;background:#f7fbfa;font-size:12px;color:#536c76}
+    footer{padding:15px 0;text-align:center;color:#6e838c;font-size:11px}
+    dialog{border:0;border-radius:17px;padding:0;max-width:min(94vw,550px);width:100%;box-shadow:0 30px 100px rgba(8,33,47,.32);color:var(--text)}dialog::backdrop{background:rgba(6,29,43,.55)}.dialog-head{background:#143545;color:#fff;padding:18px 22px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dialog-head h3{margin:0;font-size:18px}.close-x{background:transparent;border:1px solid #72919e;color:#fff;border-radius:9px;width:35px;height:35px;font-size:19px}.dialog-body{padding:18px 22px 23px}.dialog-data{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dialog-data>div{background:#f4f7f8;border-radius:9px;padding:9px 11px}.dialog-data small{color:var(--muted);font-size:11px;display:block}.dialog-data strong{font-size:14px}.dialog-section{margin-top:14px;font-size:13px}.dialog-section label{font-size:11px;color:var(--muted);font-weight:800}.dialog-section p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}.dialog-actions{display:flex;gap:7px;margin-top:18px}
+    .toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#153c48;color:#fff;border-radius:11px;padding:12px 19px;box-shadow:0 10px 45px #18394840;z-index:20;font-size:13px;min-width:180px;text-align:center}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:920px){.layout{display:flex;flex-direction:column}.layout>.stack{display:contents}.layout .card{width:100%}#formSection{order:1}#mapSection{order:2}#stepsSection{order:3}#listSection{order:4}.stat-grid{grid-template-columns:repeat(2,1fr)}.settings{grid-template-columns:1fr 1fr}}
+    @media(max-width:560px){.shell{padding:0 11px 40px}.hero-inner{padding:26px 16px 24px}.top-actions{gap:6px}.btn{font-size:11px;padding:9px 11px}.stat-grid{gap:8px}.stat{padding:11px 12px}.stat .number{font-size:25px}.card-header{padding:16px 14px 12px}.card-body{padding:0 14px 17px}.map-controls{padding:0 14px 5px}.risk-list{padding:2px 14px 18px}.steps{grid-template-columns:1fr;padding:0 14px 15px}.step-head{padding:0 14px 12px}.legend,.explain{padding-left:14px;padding-right:14px}.risk-row{flex-wrap:wrap}.risk-buttons{width:100%;justify-content:flex-end}.settings{grid-template-columns:1fr}.risk-controls select{min-width:100px}.form-grid{gap:9px}.dialog-body{padding:15px}.dialog-head{padding:15px}}
+    @media print{body{background:#fff;font-size:11pt}.hero{background:#fff!important;color:#172f3e!important;box-shadow:none;border-bottom:2px solid #163e49}.hero p,.hero-tags span,.eyebrow{color:#294c55!important}.hero-tags span{border:1px solid #aaa}.shell{max-width:none;padding:8px}.top-actions,.form-card,.risk-controls,.risk-buttons,.toggle,.btn,.dialog-actions,.status,.screen-only{display:none!important}.layout{display:block}.stack{display:block}.card{box-shadow:none;break-inside:avoid;margin:12px 0;border:1px solid #bbb}.card-header{padding:10px 12px}.card-body{padding:0 12px 10px}.stat{box-shadow:none}.steps{grid-template-columns:repeat(2,1fr)}.step textarea{border:0;padding:4px;min-height:40px}.map-wrap svg{max-width:500px}.reference{break-inside:avoid}footer{font-size:9pt}}
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow"><span class="brand-dot"></span> CHAPTER 10 · INTERACTIVE / APPENDIX SMART TOOL</div>
+    <h1>위험평가 · 위험 인식 지원 대시보드</h1>
+    <p>위험 항목별 가능성과 영향을 5×5 지도에 표시하고, 통제수단과 잔여위험 및 8단계 평가 이행상태를 함께 관리하는 오프라인 연구·교육용 도구입니다.</p>
+    <div class="hero-tags"><span>제10장 이론 기반 · 연구자 재구성 [A]</span><span>외부 라이브러리 없음</span><span>기기 내부 자동저장</span><span>브랜드 점검 9문항: 추후 입력</span></div>
+  </div>
+</header>
+<main class="shell">
+  <nav class="top-actions" aria-label="파일 및 보고서 기능">
+    <button class="btn btn-primary" type="button" id="copyReport">▣ 결과 텍스트 복사</button>
+    <button class="btn" type="button" id="downloadCSV">↓ 위험목록 CSV</button>
+    <button class="btn" type="button" id="downloadJSON">↓ 백업 JSON</button>
+    <button class="btn" type="button" id="uploadJSON">↑ 백업 복원</button>
+    <input class="sr-only" id="jsonFile" type="file" accept=".json,application/json">
+    <button class="btn" type="button" id="printReport">▤ 인쇄 보고서</button>
+    <span class="fill"></span><span class="status" id="saveStatus" role="status">입력 내용은 이 브라우저에 저장됩니다.</span>
+  </nav>
+  <div class="stat-grid" aria-label="주요 지표">
+    <div class="stat"><label>등록된 위험 항목</label><div id="riskCount" class="number">0</div><small>서로 다른 항목 수</small></div>
+    <div class="stat"><label>높음·매우 높음</label><div id="highCount" class="number">0</div><small>통제 전 임시 분류 기준</small></div>
+    <div class="stat"><label>평균 위험점수</label><div id="avgScore" class="number">—</div><small>통제 전 · 1~25점</small></div>
+    <div class="stat"><label>8단계 절차 이행</label><div id="progressStat" class="number">0%</div><small id="progressSubtitle">0 / 8단계 완료 표시</small></div>
+  </div>
+  <section class="card" aria-labelledby="settingsTitle" style="margin-bottom:18px">
+    <div class="card-header"><div><h2 id="settingsTitle">01 · 기관 및 사용자 설정</h2><p class="sub">기관·사용자 선택은 보고서와 저장 데이터에 반영됩니다.</p></div><span class="mini-chip">기본 정보</span></div>
+    <div class="card-body settings">
+      <div class="field"><label for="institution">적용 기관</label><input id="institution" type="text" maxlength="100" value="해양경찰청 중앙해양특수구조단(본단)" autocomplete="off"></div>
+      <div class="field"><label for="role">사용자 구분</label><select id="role"><option value="담당자">담당자</option><option value="부서장">부서장</option><option value="전 직원" selected>전 직원</option></select></div>
+    </div>
+  </section>
+  <div class="layout">
+    <div class="stack">
+      <section class="card form-card" aria-labelledby="formTitle" id="formSection">
+        <div class="card-header"><div><h2 id="formTitle">02 · 위험 항목 등록</h2><p class="sub">확률·영향 각 1~5점. 통제 전 점수를 위험 지도에 표시합니다.</p></div><span class="mini-chip" id="editTag">새 항목</span></div>
+        <div class="card-body">
+          <form id="riskForm">
+            <div class="form-grid">
+              <div class="field full"><label for="riskName">위험 항목 이름 <span aria-hidden="true">*</span></label><input id="riskName" type="text" required maxlength="120" placeholder="예: 수중 수색 중 시야 제한" autocomplete="off"></div>
+              <div class="field"><label for="probability">발생 가능성 (1~5) <span aria-hidden="true">*</span></label><select id="probability" required><option value="1">1 · 매우 낮게 판단</option><option value="2">2 · 낮게 판단</option><option value="3" selected>3 · 중간</option><option value="4">4 · 높게 판단</option><option value="5">5 · 매우 높게 판단</option></select></div>
+              <div class="field"><label for="impact">영향·심각도 (1~5) <span aria-hidden="true">*</span></label><select id="impact" required><option value="1">1 · 경미</option><option value="2">2 · 낮음</option><option value="3" selected>3 · 중간</option><option value="4">4 · 중대</option><option value="5">5 · 매우 중대</option></select></div>
+              <div class="field full"><label for="department">담당 부서</label><input id="department" type="text" list="departments" maxlength="100" placeholder="담당 팀/부서 입력" autocomplete="off"><datalist id="departments"><option value="특수구조팀"><option value="교육훈련팀"><option value="행정지원팀"><option value="특수방제팀"><option value="잠수지원함"></datalist></div>
+              <div class="field full"><label for="controls">현재·계획 통제수단</label><textarea id="controls" maxlength="2000" rows="3" placeholder="실시한 통제, 예정된 통제, 확인해야 할 사항 등을 구분해 기록하세요."></textarea></div>
+            </div>
+            <div class="form-sub">통제 후 잔여위험 · 선택 입력</div>
+            <div class="form-grid">
+              <div class="field"><label for="residualProbability">잔여 가능성 (1~5)</label><select id="residualProbability"><option value="">미평가</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+              <div class="field"><label for="residualImpact">잔여 영향 (1~5)</label><select id="residualImpact"><option value="">미평가</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+              <div class="field full"><label for="residualNote">잔여위험 설명·수용판단 기록</label><textarea id="residualNote" maxlength="2000" rows="2" placeholder="통제 후 남는 위험과 추가 확인사항 등을 적으세요. 위험수용 승인을 대신하지 않습니다."></textarea></div>
+            </div>
+            <div class="score-preview" aria-live="polite"><span>통제 전 예상 점수 <strong id="previewScore">9</strong> / 25</span><span id="previewLevel" class="mini-chip">보통 · 연구자 임시기준</span></div>
+            <div class="inline-actions"><button type="submit" class="btn btn-primary" id="submitRisk">+ 항목 저장</button><button type="button" class="btn" id="resetForm">입력 초기화</button></div>
+          </form>
+          <p class="note">점수 = 가능성 × 영향. 1~4 낮음 / 5~9 보통 / 10~16 높음 / 17~25 매우 높음은 <strong>프로토타입용 임시 기준 [A]</strong>으로 원서의 검증된 공식 척도나 작전 승인 기준이 아닙니다. 통제 후 점수 역시 검증되지 않은 참고값입니다.</p>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="stepsTitle" id="stepsSection">
+        <div class="card-header"><div><h2 id="stepsTitle">04 · 8단계 위험평가 점검</h2><p class="sub">제10장 절차를 직접 복제하지 않고 연구·교육용으로 재구성한 단계명 [A]입니다.</p></div><span class="mini-chip">8단계 체크 · 메모</span></div>
+        <div class="step-head"><div class="progress" role="progressbar" aria-label="위험평가 절차 완료율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressbar"><div id="progressFill"></div></div><span class="percent" id="progressText">0%</span></div>
+        <div class="steps" id="stepsContainer"></div>
+        <div class="explain"><p><strong>해석:</strong> 체크율은 사용자가 절차를 수행했다고 표시한 비율입니다. 위험 통제의 실효성, 문서 품질, 개인의 안전 역량을 검증하는 점수가 아닙니다.</p></div>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card" aria-labelledby="mapTitle" id="mapSection">
+        <div class="card-header"><div><h2 id="mapTitle">03 · 5×5 위험 지도</h2><p class="sub">가로: 발생 가능성 · 세로: 영향. 점을 누르면 상세를 확인합니다.</p></div><span class="mini-chip">SVG · 오프라인</span></div>
+        <div class="map-controls" role="group" aria-label="지도 평가 기준 선택"><button id="showInitial" class="toggle" aria-pressed="true" type="button">통제 전</button><button id="showResidual" class="toggle" aria-pressed="false" type="button">통제 후 잔여위험</button></div>
+        <div class="map-wrap"><svg id="riskMap" viewBox="0 0 650 570" aria-label="5×5 위험점수 지도" role="group"></svg></div>
+        <div class="legend"><span><i class="swatch" style="background:#d9efe8"></i>낮음 1~4</span><span><i class="swatch" style="background:#f3e9bb"></i>보통 5~9</span><span><i class="swatch" style="background:#f5caa4"></i>높음 10~16</span><span><i class="swatch" style="background:#eab0ae"></i>매우 높음 17~25</span></div>
+        <div class="explain" id="mapInterpretation" aria-live="polite"></div>
+      </section>
+      <section class="card" aria-labelledby="listTitle" id="listSection">
+        <div class="card-header"><div><h2 id="listTitle">위험 등록 목록</h2><p class="sub">항목 조회, 수정, 삭제</p></div><span class="mini-chip" id="listCount">0건</span></div>
+        <div class="risk-list"><div class="risk-controls"><input id="riskSearch" type="search" placeholder="항목·부서 검색" aria-label="위험 항목 검색"><select id="riskSort" aria-label="위험 항목 정렬"><option value="score">점수 높은 순</option><option value="newest">최근 등록·수정 순</option><option value="name">이름순</option></select></div><div id="riskList" aria-live="polite"></div></div>
+      </section>
+    </div>
+  </div>
+  <section class="reference" aria-label="연구 근거와 사용 한계">
+    <strong>출처 및 적용 범위</strong> — Roughton et al. (2019), <em>Safety Culture</em>, Chapter 10, pp.205–214(위험의 정의, 평가, 허용 가능한 위험 및 위험 스펙트럼)를 이론적 배경으로 참고했습니다. 이 웹앱의 문항·용어 설명·격자 색상·등급 경계·8단계 체크 표현은 연구자가 별도로 구성한 응용안 [A]이며, 원서의 표·그림·부록을 복제하지 않았습니다. 운영규칙을 근거로 기본 기관과 일부 부서 입력 예시만 제시했습니다. <strong>현장 잠수·구조 개시, 중지, 위험수용 및 지휘 승인 판단을 대신할 수 없습니다.</strong>
+    <div style="margin-top:9px"><strong>개인정보·보안 주의:</strong> 입력 정보는 해당 브라우저의 localStorage에 저장됩니다. 자동 서버전송은 없지만, 공유 PC 사용자·브라우저 접근자는 내용을 볼 수 있습니다. 작전기밀·개인식별정보·민감 현장정보는 입력하지 마십시오. 브라우저 데이터 삭제 시 기록이 사라질 수 있으므로 필요시 JSON 백업을 사용하십시오.</div>
+    <div style="margin-top:8px"><strong>후속 확장:</strong> 브랜드 점검 9문항은 문항 원문이 제공되지 않았으므로 생성하지 않았습니다. 실제 문항을 받은 뒤 별도 진단 모듈로 추가할 수 있습니다.</div>
+  </section>
+  <footer>CH10 Risk Assessment &amp; Risk Perception Support · 중앙해양특수구조단 맞춤 연구용 시제품 · 단일 HTML / CSS / JavaScript</footer>
+</main>
+<dialog id="detailDialog" aria-labelledby="dialogTitle"><div class="dialog-head"><div><div style="font-size:10px;color:#aadbcf;font-weight:850">위험 항목 상세</div><h3 id="dialogTitle">위험 항목</h3></div><button class="close-x" type="button" id="closeDetail" aria-label="상세 창 닫기">×</button></div><div class="dialog-body" id="dialogContent"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'cugs_ch10_risk_dashboard_v1';
+  const STEPS = [
+    ['평가 목적·범위 정하기', '검토할 임무와 목표 및 판단 범위를 정합니다.'],
+    ['업무·자원·환경 살피기', '참여자, 장비, 업무조건 및 환경 요소를 확인합니다.'],
+    ['위험요인 찾아 적기', '예상되는 위해요인과 노출 상황을 목록화합니다.'],
+    ['발생 가능성·영향 검토', '위험별 발생 가능성과 영향을 분리해 평가합니다.'],
+    ['우선 검토할 위험 정하기', '평가 결과와 현장 맥락을 함께 고려해 우선순위를 논의합니다.'],
+    ['통제수단·책임 기록하기', '예방·저감 조치 및 수행할 부서를 기록합니다.'],
+    ['통제 효과·잔여위험 살피기', '조치 후에도 남는 위험과 추가 확인사항을 검토합니다.'],
+    ['다시 검토하고 개선하기', '평가 기록을 보완하고 임무·환경 변화 시 재평가합니다.']
+  ];
+  const DEFAULT = () => ({institution:'해양경찰청 중앙해양특수구조단(본단)',role:'전 직원',risks:[],steps:STEPS.map(() => ({done:false,note:''}))});
+  const $ = id => document.getElementById(id);
+  const escapeHTML = (s) => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const asLevel = n => n<=4?{text:'낮음',color:'#227867',bg:'#d9efe8'}:n<=9?{text:'보통',color:'#866315',bg:'#f3e9bb'}:n<=16?{text:'높음',color:'#a55d18',bg:'#f5caa4'}:{text:'매우 높음',color:'#9c373b',bg:'#eab0ae'};
+  const integer5 = v => Number.isInteger(Number(v))&&Number(v)>=1&&Number(v)<=5?Number(v):null;
+  const trimmed = (s,limit) => String(s??'').slice(0,limit);
+  const score = r => r.probability*r.impact;
+  const residualScore = r => r.residualProbability&&r.residualImpact?r.residualProbability*r.residualImpact:null;
+  function cleanRisk(r) {
+    if (!r || typeof r !== 'object') return null;
+    const name=trimmed(r.name,120).trim(), probability=integer5(r.probability),impact=integer5(r.impact);
+    if(!name||!probability||!impact)return null;
+    return {id:trimmed(r.id||uniqueId(),90),name,probability,impact,department:trimmed(r.department,100),controls:trimmed(r.controls,2000),residualProbability:integer5(r.residualProbability),residualImpact:integer5(r.residualImpact),residualNote:trimmed(r.residualNote,2000),updated:Number.isFinite(+r.updated)?+r.updated:Date.now()};
+  }
+  function uniqueId(){return 'r_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10)}
+  function normalize(raw){
+    const out=DEFAULT();if(!raw||typeof raw!=='object')return out;
+    out.institution=trimmed(raw.institution??out.institution,100);
+    out.role=['담당자','부서장','전 직원'].includes(raw.role)?raw.role:'전 직원';
+    if(Array.isArray(raw.risks))out.risks=raw.risks.slice(0,1500).map(cleanRisk).filter(Boolean);
+    if(Array.isArray(raw.steps))out.steps=STEPS.map((_,i)=>({done:raw.steps[i]?.done===true,note:trimmed(raw.steps[i]?.note,1500)}));
+    return out;
+  }
+  let data=DEFAULT(), editingId=null, view='initial', toastTimeout=null;
+  try{const stored=localStorage.getItem(STORAGE_KEY);if(stored)data=normalize(JSON.parse(stored))}catch(err){console.warn('이전 저장 자료를 읽지 못했습니다.',err)}
+  function toast(message){const t=$('toast');t.textContent=message;t.hidden=false;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>t.hidden=true,3500)}
+  function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));$('saveStatus').innerHTML='<strong>● 자동 저장됨</strong>';return true}catch(err){$('saveStatus').textContent='저장 실패: 저장 공간·권한을 확인하세요.';toast('자동 저장에 실패했습니다. JSON 백업을 이용하세요.');return false}}
+  function selectedScore(){return Number($('probability').value)*Number($('impact').value)}
+  function renderPreview(){const n=selectedScore(),level=asLevel(n);$('previewScore').textContent=String(n);$('previewLevel').textContent=level.text+' · 임시 기준';$('previewLevel').style.background=level.bg;$('previewLevel').style.color=level.color}
+  function renderStats(){const n=data.risks.length,high=data.risks.filter(r=>score(r)>=10).length;const mean=n?data.risks.reduce((s,r)=>s+score(r),0)/n:null;$('riskCount').textContent=n;$('highCount').textContent=high;$('avgScore').textContent=mean===null?'—':mean.toFixed(1)}
+  function renderSteps(){
+    $('stepsContainer').innerHTML=STEPS.map(([title,hint],i)=>{
+      const item=data.steps[i];return `<div class="step ${item.done?'checked':''}"><label class="step-label"><input type="checkbox" data-step-done="${i}" ${item.done?'checked':''}><span><span class="step-number">STEP ${String(i+1).padStart(2,'0')}</span><strong>${escapeHTML(title)}</strong></span></label><p class="step-hint">${escapeHTML(hint)}</p><label class="sr-only" for="note-${i}">${escapeHTML(title)} 메모</label><textarea id="note-${i}" maxlength="1500" data-step-note="${i}" placeholder="진행 내용·확인사항 메모">${escapeHTML(item.note)}</textarea></div>`
+    }).join('');renderProgress();
+  }
+  function renderProgress(){const c=data.steps.filter(s=>s.done).length,pct=Math.round(c*100/8);$('progressText').textContent=pct+'%';$('progressStat').textContent=pct+'%';$('progressSubtitle').textContent=c+' / 8단계 완료 표시';$('progressFill').style.width=pct+'%';$('progressbar').setAttribute('aria-valuenow',String(pct))}
+  function mapMarkup(){
+    const left=100,top=34,cell=88,size=cell*5;
+    let svg='<title>위험 5×5 지도. 점은 클릭하거나 Enter 키로 상세를 열 수 있습니다.</title>';
+    for(let imp=5;imp>=1;imp--){for(let prob=1;prob<=5;prob++){
+      const lvl=asLevel(prob*imp);const x=left+(prob-1)*cell,y=top+(5-imp)*cell;
+      svg+=`<rect class="map-cell" x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${lvl.bg}" rx="4"><title>가능성 ${prob}, 영향 ${imp}, ${prob*imp}점 (${lvl.text} / 임시기준)</title></rect>`;
+    }}
+    for(let t=1;t<=5;t++){
+      svg+=`<text class="tick" x="${left+(t-.5)*cell}" y="${top+size+26}" text-anchor="middle">${t}</text>`;
+      svg+=`<text class="tick" x="${left-22}" y="${top+(5.5-t)*cell+5}" text-anchor="middle">${t}</text>`;
+    }
+    svg+=`<text class="axis-title" x="${left+size/2}" y="${top+size+62}" text-anchor="middle">발생 가능성 →</text>`;
+    svg+=`<text class="axis-title" transform="translate(29 ${top+size/2}) rotate(-90)" text-anchor="middle">영향 · 심각도 →</text>`;
+    const plotted=data.risks.filter(r=>view==='initial'||residualScore(r)!==null);
+    const cells=new Map();for(const r of plotted){const p=view==='initial'?r.probability:r.residualProbability,i=view==='initial'?r.impact:r.residualImpact;const key=p+'_'+i;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(r)}
+    for(const items of cells.values()){
+      items.forEach((r,index)=>{
+        const p=view==='initial'?r.probability:r.residualProbability,i=view==='initial'?r.impact:r.residualImpact;
+        const a=index*2.399963229728653,rad=index===0?0:Math.min(30,9*Math.sqrt(index));
+        const x=left+(p-.5)*cell+Math.cos(a)*rad,y=top+(5.5-i)*cell+Math.sin(a)*rad;
+        const n=p*i,l=asLevel(n);const color=l.color;const mark=String(index+1);
+        svg+=`<g class="map-point" data-id="${escapeHTML(r.id)}" role="button" tabindex="0" aria-label="${escapeHTML(r.name)} ${n}점, 상세 열기"><title>${escapeHTML(r.name)} | ${n}점 (${l.text})</title><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="10.7" fill="${color}"></circle>${index>0?`<text text-anchor="middle" x="${x.toFixed(2)}" y="${(y+3.5).toFixed(2)}">${mark}</text>`:''}</g>`;
+      });
+    }
+    if(plotted.length===0)svg+=`<text class="map-empty" x="${left+size/2}" y="${top+size/2-7}" text-anchor="middle">${view==='initial'?'등록된 위험 항목이 없습니다':'잔여위험 두 점수가 모두 입력된 항목이 없습니다'}</text><text x="${left+size/2}" y="${top+size/2+18}" text-anchor="middle" fill="#557480" font-size="12">${view==='initial'?'왼쪽 입력 화면에서 항목을 추가하세요.':'잔여 가능성·영향을 함께 입력하세요.'}</text>`;
+    return svg;
+  }
+  function renderMap(){
+    const map=$('riskMap');map.innerHTML=mapMarkup();
+    $('showInitial').setAttribute('aria-pressed',String(view==='initial'));$('showResidual').setAttribute('aria-pressed',String(view==='residual'));
+    const incomplete=data.risks.filter(r=>residualScore(r)===null).length;
+    const n=data.risks.length,allHigh=data.risks.filter(r=>score(r)>=10).length;
+    if(view==='initial')$('mapInterpretation').innerHTML=n?`<strong>해석:</strong> 통제 전 ${n}개 항목 중 ${allHigh}개가 임시 기준의 '높음' 이상에 해당합니다. 격자 위치는 사용자가 입력한 가능성과 영향의 곱을 시각화한 것으로 실제 사고 확률이나 조직의 안전 수준을 검증하지 않습니다.`:'<strong>해석:</strong> 등록된 위험이 없어 점을 표시하지 않았습니다. 평가 항목을 추가하면 위험 분포가 나타납니다.';
+    else $('mapInterpretation').innerHTML=`<strong>해석:</strong> 잔여위험 점수를 입력한 ${n-incomplete}개 항목을 표시했습니다. 미입력 ${incomplete}개는 지도에서 제외했습니다. 통제수단이 실제로 이행되었는지 별도의 근거 확인이 필요합니다.`;
+  }
+  function renderRiskList(){
+    const q=$('riskSearch').value.trim().toLowerCase(),sort=$('riskSort').value;
+    let list=data.risks.filter(r=>(r.name+' '+r.department).toLowerCase().includes(q));
+    if(sort==='score')list.sort((a,b)=>score(b)-score(a)||b.updated-a.updated);
+    else if(sort==='newest')list.sort((a,b)=>b.updated-a.updated);
+    else list.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+    $('listCount').textContent=list.length+'건';
+    $('riskList').innerHTML=list.length?list.map(r=>{
+      const n=score(r),lev=asLevel(n),res=residualScore(r),sub=res===null?'잔여 미평가':'잔여 '+res+'점';
+      return `<article class="risk-row"><div class="risk-score" style="background:${lev.color}">${n}<small>${lev.text}</small></div><div class="risk-info"><div class="risk-title">${escapeHTML(r.name)}</div><div class="risk-meta">${escapeHTML(r.department||'부서 미지정')} · 가능성 ${r.probability} × 영향 ${r.impact} · ${sub}</div></div><div class="risk-buttons"><button class="btn btn-tiny" type="button" data-action="detail" data-id="${escapeHTML(r.id)}">상세</button><button class="btn btn-tiny" type="button" data-action="edit" data-id="${escapeHTML(r.id)}">수정</button><button class="btn btn-tiny btn-danger" type="button" data-action="delete" data-id="${escapeHTML(r.id)}">삭제</button></div></article>`;
+    }).join(''):'<div class="empty"><strong>표시할 위험 항목이 없습니다.</strong>새 항목을 추가하거나 검색어를 변경해 주세요.</div>';
+  }
+  function renderAll(){renderStats();renderMap();renderRiskList();renderSteps();renderPreview()}
+  function resetForm(){editingId=null;$('riskForm').reset();$('editTag').textContent='새 항목';$('submitRisk').textContent='+ 항목 저장';renderPreview()}
+  function validateResidual(){const a=$('residualProbability').value,b=$('residualImpact').value;if(Boolean(a)!==Boolean(b)){toast('잔여 가능성과 잔여 영향은 둘 다 입력하거나 둘 다 비워주세요.');(a?$('residualImpact'):$('residualProbability')).focus();return false}return true}
+  function saveRisk(ev){
+    ev.preventDefault();if(!$('riskForm').reportValidity()||!validateResidual())return;
+    const existing=data.risks.find(r=>r.id===editingId);
+    const item=cleanRisk({id:existing?.id||uniqueId(),name:$('riskName').value,probability:$('probability').value,impact:$('impact').value,department:$('department').value,controls:$('controls').value,residualProbability:$('residualProbability').value||null,residualImpact:$('residualImpact').value||null,residualNote:$('residualNote').value,updated:Date.now()});
+    if(!item){toast('항목 이름과 가능성·영향 점수를 확인하세요.');return}
+    if(existing){data.risks[data.risks.findIndex(r=>r.id===editingId)]=item;toast('위험 항목을 수정했습니다.')}
+    else{data.risks.push(item);toast('위험 항목을 등록했습니다.')}
+    persist();resetForm();renderAll();
+  }
+  function editRisk(id){const r=data.risks.find(x=>x.id===id);if(!r)return;editingId=id;
+    $('riskName').value=r.name;$('probability').value=r.probability;$('impact').value=r.impact;$('department').value=r.department;$('controls').value=r.controls;
+    $('residualProbability').value=r.residualProbability??'';$('residualImpact').value=r.residualImpact??'';$('residualNote').value=r.residualNote;
+    $('editTag').textContent='수정 중';$('submitRisk').textContent='✓ 수정 저장';renderPreview();$('detailDialog').close();$('formSection').scrollIntoView({behavior:'smooth',block:'start'});$('riskName').focus({preventScroll:true});
+  }
+  function deleteRisk(id){const r=data.risks.find(x=>x.id===id);if(!r)return;if(!confirm('"'+r.name+'" 항목을 삭제하시겠습니까? 삭제 후 되돌릴 수 없습니다.'))return;
+    data.risks=data.risks.filter(x=>x.id!==id);if(editingId===id)resetForm();persist();renderAll();$('detailDialog').close();toast('항목을 삭제했습니다.');
+  }
+  function openDetail(id){const r=data.risks.find(x=>x.id===id);if(!r)return;
+    const n=score(r),res=residualScore(r),l=asLevel(n);$('dialogTitle').textContent=r.name;
+    const txt=(s)=>escapeHTML(s||'미입력');
+    $('dialogContent').innerHTML=`<div class="dialog-data"><div><small>통제 전 점수</small><strong>${r.probability} × ${r.impact} = ${n}점 (${l.text})</strong></div><div><small>통제 후 잔여점수</small><strong>${res===null?'미평가':`${r.residualProbability} × ${r.residualImpact} = ${res}점`}</strong></div><div style="grid-column:1/-1"><small>담당 부서</small><strong>${txt(r.department)}</strong></div></div><div class="dialog-section"><label>통제 수단</label><p>${txt(r.controls)}</p></div><div class="dialog-section"><label>잔여위험 및 판단 기록</label><p>${txt(r.residualNote)}</p></div><p class="note">통제 후 점수는 관리·승인 판단이 아니라 참고용 입력값입니다. 위험 수용의 공식 승인 여부는 이 도구가 판정하지 않습니다.</p><div class="dialog-actions"><button class="btn btn-primary" type="button" id="dialogEdit">수정하기</button><button class="btn" type="button" id="dialogDismiss">닫기</button></div>`;
+    $('dialogEdit').addEventListener('click',()=>editRisk(id));$('dialogDismiss').addEventListener('click',()=>$('detailDialog').close());$('detailDialog').showModal();
+  }
+  const rowText = r => `${r.name} | 부서: ${r.department||'미지정'} | 통제 전: ${r.probability}×${r.impact}=${score(r)}점(${asLevel(score(r)).text}) | 통제수단: ${r.controls||'미입력'} | 잔여위험: ${residualScore(r)===null?'미평가':residualScore(r)+'점'} | 잔여 메모: ${r.residualNote||'미입력'}`;
+  function reportText(){
+    const c=data.steps.filter(s=>s.done).length,total=data.risks.length,high=data.risks.filter(r=>score(r)>=10).length;
+    const report=[`[제10장 위험평가·위험 인식 지원 보고서 — 연구자 적용안]`,`적용 기관: ${data.institution||'미입력'}`,`사용자 구분: ${data.role}`,`작성 시각: ${new Date().toLocaleString('ko-KR')}`,`총 위험 항목: ${total}개`,`임시기준 높음 이상: ${high}개`,`평균 통제 전 점수: ${total?(data.risks.reduce((s,r)=>s+score(r),0)/total).toFixed(1):'미평가'}`,`8단계 체크 이행률: ${c}/8 (${Math.round(c*100/8)}%)`,``,`[위험 항목]`];
+    if(!total)report.push('등록된 항목 없음');else data.risks.slice().sort((a,b)=>score(b)-score(a)).forEach((r,i)=>report.push(`${i+1}. ${rowText(r)}`));
+    report.push('','[8단계 점검 및 메모]');STEPS.forEach(([name],i)=>report.push(`${i+1}. ${name} | ${data.steps[i].done?'완료 표시':'미완료'} | 메모: ${data.steps[i].note||'없음'}`));
+    report.push('','[해석 및 한계]','위험점수=가능성×영향(각 1~5). 1~4 낮음, 5~9 보통, 10~16 높음, 17~25 매우 높음은 연구자 임시 기준 [A]이며 검증된 교재 척도가 아님.','단계별 체크는 자체 기입 이행률로 통제 효과의 검증 결과가 아님.','이 보고서는 잠수·구조 현장의 위험수용, 중지·개시 및 지휘 승인을 대체하지 않음.','근거 배경: Roughton et al.(2019), Safety Culture, Chapter 10, pp.205–214.','브랜드 점검 9문항은 자료 미제공으로 미구현.');
+    return report.join('\n');
+  }
+  async function copyReport(){const text=reportText();try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);toast('보고서 텍스트를 복사했습니다.');return}}catch(e){}
+    const input=document.createElement('textarea');input.value=text;input.style.position='fixed';input.style.left='-9999px';document.body.append(input);input.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}input.remove();if(ok)toast('보고서 텍스트를 복사했습니다.');else{toast('복사에 실패했습니다. 브라우저 보안 설정을 확인하세요.');}
+  }
+  function triggerDownload(filename,contents,type){const blob=new Blob([contents],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+  const fname=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  function csvSafe(v){const s=String(v??'');const safer=/^[\s]*[=+@-]/.test(s)?"'"+s:s;return '"'+safer.replace(/"/g,'""')+'"'}
+  function exportCSV(){const rows=[['이름','가능성','영향','통제 전 점수','임시 등급','담당 부서','통제수단','잔여 가능성','잔여 영향','잔여 점수','잔여위험 메모'],...data.risks.map(r=>[r.name,r.probability,r.impact,score(r),asLevel(score(r)).text,r.department,r.controls,r.residualProbability??'',r.residualImpact??'',residualScore(r)??'',r.residualNote])];triggerDownload(`CH10_위험목록_${fname(new Date())}.csv`,'\ufeff'+rows.map(r=>r.map(csvSafe).join(',')).join('\r\n'),'text/csv;charset=utf-8');toast('CSV 파일을 내보냈습니다.')}
+  function exportJSON(){triggerDownload(`CH10_위험평가_백업_${fname(new Date())}.json`,JSON.stringify({format:'CH10-risk-dashboard',version:1,exportedAt:new Date().toISOString(),...data},null,2),'application/json;charset=utf-8');toast('백업 파일을 저장했습니다.')}
+  async function importJSON(file){if(!file)return;try{if(file.size>3*1024*1024)throw new Error('3MB 이하의 파일만 복원할 수 있습니다.');const raw=JSON.parse(await file.text());if(raw.format!=='CH10-risk-dashboard'||raw.version!==1||!Array.isArray(raw.risks)||!Array.isArray(raw.steps)||raw.steps.length!==8)throw new Error('이 앱에서 내보낸 JSON 백업 형식이 아닙니다.');if(!confirm('현재 위험 목록과 8단계 점검 기록을 백업 내용으로 덮어쓰시겠습니까?'))return;data=normalize(raw);editingId=null;resetForm();$('institution').value=data.institution;$('role').value=data.role;persist();renderAll();toast('백업을 복원했습니다.')}catch(err){toast('복원 실패: '+err.message)}finally{$('jsonFile').value=''}}
+  $('institution').value=data.institution;$('role').value=data.role;
+  $('institution').addEventListener('input',e=>{data.institution=trimmed(e.target.value,100);persist()});
+  $('role').addEventListener('change',e=>{data.role=e.target.value;persist()});
+  $('probability').addEventListener('change',renderPreview);$('impact').addEventListener('change',renderPreview);
+  $('riskForm').addEventListener('submit',saveRisk);$('resetForm').addEventListener('click',resetForm);
+  $('stepsContainer').addEventListener('change',e=>{if(!e.target.matches('[data-step-done]'))return;const i=Number(e.target.dataset.stepDone);if(i>=0&&i<8){data.steps[i].done=e.target.checked;e.target.closest('.step').classList.toggle('checked',e.target.checked);persist();renderProgress()}});
+  $('stepsContainer').addEventListener('input',e=>{if(!e.target.matches('[data-step-note]'))return;const i=Number(e.target.dataset.stepNote);if(i>=0&&i<8){data.steps[i].note=trimmed(e.target.value,1500);persist()}});
+  $('showInitial').addEventListener('click',()=>{view='initial';renderMap()});$('showResidual').addEventListener('click',()=>{view='residual';renderMap()});
+  function findPointTarget(el){return el?.closest?.('.map-point')}
+  $('riskMap').addEventListener('click',e=>{const t=findPointTarget(e.target);if(t)openDetail(t.dataset.id)});
+  $('riskMap').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&findPointTarget(e.target)){e.preventDefault();openDetail(findPointTarget(e.target).dataset.id)}});
+  $('riskList').addEventListener('click',e=>{const btn=e.target.closest('button[data-action]');if(!btn)return;const {action,id}=btn.dataset;if(action==='detail')openDetail(id);if(action==='edit')editRisk(id);if(action==='delete')deleteRisk(id)});
+  $('riskSearch').addEventListener('input',renderRiskList);$('riskSort').addEventListener('change',renderRiskList);
+  $('closeDetail').addEventListener('click',()=>$('detailDialog').close());
+  $('detailDialog').addEventListener('click',e=>{if(e.target===$('detailDialog'))$('detailDialog').close()});
+  $('copyReport').addEventListener('click',copyReport);$('downloadCSV').addEventListener('click',exportCSV);$('downloadJSON').addEventListener('click',exportJSON);$('uploadJSON').addEventListener('click',()=>$('jsonFile').click());$('jsonFile').addEventListener('change',e=>importJSON(e.target.files[0]));$('printReport').addEventListener('click',()=>window.print());
+  renderAll();
+})();
+</script>
+</body>
+</html>

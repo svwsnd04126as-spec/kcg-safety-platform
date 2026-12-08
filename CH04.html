@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Chapter 4 | 안전문화 방향 설정 · SMART 목표 트리</title>
+  <style>
+    :root {--bg:#f2f6f9;--white:#fff;--ink:#183047;--muted:#5e7182;--line:#d9e4eb;--deep:#102f4a;--blue:#126589;--teal:#087b77;--teal-pale:#e5f5f2;--amber:#925b12;--amber-pale:#fff5e4;--shadow:0 13px 40px rgba(22,53,75,.055);--radius:15px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:14px;line-height:1.52}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #86bfd0;outline-offset:2px}h1,h2,h3,p{margin-top:0}h2{font-size:17px;margin-bottom:8px;letter-spacing:-.025em}h3{font-size:14px;margin-bottom:8px}small,.small{font-size:12px;color:var(--muted)}
+    .shell{max-width:1600px;margin:0 auto;padding:22px 28px 35px}
+    .hero{background:linear-gradient(122deg,#11324f 0%,#154f6b 62%,#087d80 100%);color:white;padding:27px 32px;border-radius:19px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;box-shadow:var(--shadow)}
+    .kicker{font-size:11px;letter-spacing:.18em;color:#a8e5e3;font-weight:850;margin-bottom:9px}h1{font-size:clamp(22px,2.6vw,32px);letter-spacing:-.065em;line-height:1.24;margin-bottom:9px}.hero p{color:#d4e8ee;max-width:760px;margin:0;font-size:13px}.hero-right{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.hero-tag{border:1px solid rgba(255,255,255,.4);padding:6px 11px;border-radius:99px;font-size:11px;white-space:nowrap}
+    .context{display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:18px 20px;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);margin-top:14px}.input-group{display:flex;flex-direction:column;gap:6px;min-width:220px;flex:1}.input-group.role{flex:0 1 205px;min-width:190px}label{font-size:12px;font-weight:750;color:#3c5368}.control{width:100%;border:1px solid #cbdce6;background:#fff;border-radius:9px;padding:10px 12px;color:var(--ink);min-width:0}.control:focus{border-color:#1680a4;outline:2px solid #cee9ef}.control[type="date"]{min-height:40px}.context .help{margin-left:auto;align-self:center;font-size:11px;color:var(--muted);max-width:250px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:13px 0}.stat{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:13px 18px}.stat strong{display:block;font-size:25px;color:#154866;font-variant-numeric:tabular-nums;line-height:1.25}.stat span{color:var(--muted);font-size:11px}
+    .workspace{display:grid;grid-template-columns:365px minmax(0,1fr);gap:15px;align-items:start}.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:18px 20px 14px;border-bottom:1px solid var(--line)}.panel-head p{font-size:12px;color:var(--muted);margin:0}.editor{position:sticky;top:12px}.editor-body{padding:17px 20px 20px;max-height:calc(100vh - 160px);overflow-y:auto}.mini-eyebrow{font-size:11px;font-weight:850;letter-spacing:.06em;color:var(--teal)}.breadcrumb{padding:11px 12px;border-radius:9px;background:#eff5f8;border:1px solid #d8e7ee;color:#456277;font-size:12px;line-height:1.6;margin:8px 0 16px;overflow-wrap:anywhere}.field{margin:13px 0}.field label{display:block;margin:0 0 6px}.field textarea{resize:vertical;min-height:75px}.field .micro{margin-top:5px;color:#647888;font-size:11px}.form-actions{display:flex;gap:7px;flex-wrap:wrap;padding-top:10px}.btn{border:1px solid #c9dce6;background:#fff;color:#264d67;border-radius:9px;padding:9px 13px;font-weight:750;font-size:12px;display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:38px}.btn:hover{background:#f0f7fa}.btn-primary{color:#fff;border-color:#136c87;background:#146b89}.btn-primary:hover{background:#105772}.btn-danger{color:#9b3d37;border-color:#eac6c3}.btn-danger:hover{background:#fff3f1}.btn-subtle{background:#f4f8fa}.divider{border:0;border-top:1px solid #e1e9ee;margin:18px 0}.smart-note{background:#f1f8f8;border-radius:9px;padding:11px 12px;font-size:11.5px;color:#476772;margin-bottom:12px}.checks{display:grid;gap:7px}.check-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;background:#fbfcfd;border:1px solid #e0e9ee;border-radius:9px}.check-row label{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:12px;font-weight:780}.check-row input{width:17px;height:17px;accent-color:#087e7b;margin:0}.check-row .term{font-size:10px;color:#748b9b}.hint-list{margin:9px 0 0;padding:0;list-style:none;display:grid;gap:6px}.hint-list li{background:#fff8ed;border-left:3px solid #dfa24b;color:#73501d;padding:7px 9px;font-size:11.5px;border-radius:0 6px 6px 0}.hint-list li.ready{background:#e9f7f3;color:#246f5c;border-left-color:#54a893}
+    .tree-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line)}.tree-head h2{margin:0 0 4px}.tree-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.tree-actions .btn{padding:8px 10px;min-height:35px}.zoom{white-space:nowrap;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}.zoom select{border:1px solid var(--line);border-radius:7px;padding:7px 6px;background:white;font-size:11px}
+    .legend{display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap;padding:11px 20px;background:#f9fbfc;border-bottom:1px solid #ebf0f3;color:#5b7484;font-size:11px}.legend-mark{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2187a7;margin-right:3px}.legend-mark.ok{background:#249878}.legend-mark.warn{background:#d49639}
+    .tree-viewport{padding:20px;min-height:500px;overflow:auto;max-height:calc(100vh - 210px)}.tree-inner{width:max-content;min-width:100%}.tree-list,.tree-list ul{list-style:none;margin:0;padding:0}.tree-list ul{margin-left:21px;padding-left:18px;border-left:2px solid #d8e6ed}.tree-item{position:relative;margin-bottom:7px}.tree-list ul>.tree-item::before{content:'';position:absolute;width:18px;height:2px;left:-18px;top:23px;background:#d8e6ed}.tree-list ul>.tree-item:last-child::after{content:'';position:absolute;left:-20px;top:25px;bottom:-8px;width:3px;background:#fff}
+    .node{display:flex;align-items:center;gap:9px;min-width:275px;max-width:910px;min-height:44px;padding:6px 9px;border:1px solid #dbe6ed;border-radius:10px;background:#fff;box-shadow:0 2px 7px rgba(20,58,81,.025)}.node.selected{border-color:#1584a0;box-shadow:0 0 0 2px rgba(17,125,157,.12)}.node .node-select{border:0;background:none;padding:3px;text-align:left;display:flex;gap:8px;align-items:center;min-width:0;flex:1;color:var(--ink)}.node .node-select:hover .node-title{text-decoration:underline}.type{font-size:10px;font-weight:800;border-radius:6px;padding:4px 7px;white-space:nowrap;background:#e8eef8;color:#416389}.type.mission{background:#e9f2fa;color:#23648e}.type.policy{background:#e8f5f2;color:#15776b}.type.goal{background:#eeeef9;color:#6364a5}.type.objective{background:#f7efff;color:#77599d}.node-title{font-size:12.5px;font-weight:750;max-width:350px;overflow-wrap:anywhere}.isblank{font-weight:550;color:#8294a2;font-style:italic}.node-description{font-size:11px;color:#6b7c8a;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}.node .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:510px;justify-content:flex-end}.meta-pill{font-size:10.5px;border:1px solid #dce7ed;padding:3px 7px;border-radius:7px;color:#526b7a;background:#f8fafc;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta-pill.done{color:#136d5b;background:var(--teal-pale);border-color:#bde5d8}.meta-pill.todo{color:#865614;background:var(--amber-pale);border-color:#f0d9a9}.mini-add{border:1px solid #dee9ef;border-radius:7px;background:#fff;flex-shrink:0;width:25px;height:25px;color:#31718d;font-size:18px;line-height:1;display:grid;place-items:center}.mini-add:hover{background:#ecf7fa}
+    .tree-item.objective-item>.node{border-left:3px solid #b49bdf}.objective-extras{max-width:850px;margin:5px 0 7px 14px;display:flex;flex-wrap:wrap;gap:4px}.micro-chip{font-size:10px;border:1px solid #dde8ed;background:#f9fcfd;border-radius:20px;padding:3px 7px;color:#557082}.micro-chip.yes{background:#e9f7f1;border-color:#c8e6d7;color:#217455}.micro-chip.no{background:#fff7e9;border-color:#f0ddbe;color:#9a641b}.feedback{font-size:10px;color:#936020;max-width:760px;padding:4px 8px;border-left:2px solid #e5b05a;background:#fff9ef;margin:3px 0 4px 16px}.empty-tree{border:1px dashed #cddce5;border-radius:13px;padding:32px 15px;text-align:center;color:var(--muted);font-size:13px}.empty-tree strong{display:block;font-size:15px;color:#24465e;margin-bottom:7px}
+    .status-bar{border-top:1px solid #ebeff2;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px;background:#fbfcfd;font-size:11px;color:#637b8b}.status-bar .saved{color:#14756a}.footnote{margin-top:13px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:15px 19px;color:#657888;font-size:12px}.footnote b{color:#345b70}.footnote p{margin:4px 0}.source-sep{padding:0 6px;color:#abbcc8}
+    dialog{width:min(700px,calc(100% - 28px));border:1px solid #d5e3e9;border-radius:16px;padding:22px;box-shadow:0 18px 70px #102c4259}dialog::backdrop{background:rgba(18,38,53,.5)}dialog textarea{width:100%;height:260px;resize:vertical;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:11px;border:1px solid #cbdce6;border-radius:9px}.dialog-actions{display:flex;justify-content:end;margin-top:13px}
+    @media(max-width:1060px){.workspace{grid-template-columns:330px minmax(0,1fr)}.tree-head{align-items:flex-start;flex-direction:column}.tree-actions{justify-content:flex-start}}
+    @media(max-width:780px){.shell{padding:10px 10px 24px}.hero{border-radius:14px;padding:23px 19px;flex-direction:column;gap:14px}.hero-right{justify-content:flex-start}.workspace{grid-template-columns:1fr}.editor{position:static}.editor-body{max-height:none}.stats{grid-template-columns:repeat(2,1fr);gap:7px}.stat{padding:11px 13px}.tree-viewport{min-height:340px;max-height:70vh;padding:13px}.panel-head{padding:15px 16px}.context{padding:14px;gap:10px}.context .help{max-width:none;margin:0}.tree-head{padding:15px}.legend{padding:10px 15px}.tree-inner{width:100%;min-width:0}.tree-list ul{margin-left:9px;padding-left:9px}.tree-list ul>.tree-item::before{left:-9px;width:9px}.tree-list ul>.tree-item:last-child::after{left:-11px}.node{max-width:none;min-width:0;flex-wrap:wrap;gap:5px}.node .node-select{flex-basis:100%;width:100%}.node .meta{max-width:100%;justify-content:flex-start;margin-left:5px}.node .meta-pill{max-width:155px}.node-title{max-width:none}.objective-extras{margin-left:0;max-width:100%}.feedback{margin-left:4px}.mini-add{margin-left:5px}}
+    @media print{body{background:white}.shell{padding:0}.hero{background:#fff!important;color:#16354d;padding:0 0 12px;box-shadow:none;border-radius:0}.hero p,.kicker{color:#406b7d}.hero-right,.context,.stats,.editor,.tree-actions,.footnote,.status-bar,.mini-add{display:none!important}.workspace{display:block}.panel{border:0;box-shadow:none}.tree-viewport{max-height:none;overflow:visible;padding:10px 0}.tree-inner{zoom:1!important}.node{break-inside:avoid;box-shadow:none}.tree-head{border-bottom:1px solid #888}.tree-list ul>.tree-item:last-child::after{background:white}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <div class="kicker">SAFETY CULTURE · CHAPTER 04 · INTERACTIVE SMART TOOL</div>
+        <h1>안전문화 방향 설정 · SMART 목표 트리</h1>
+        <p>비전 → 미션 → 안전정책 → 목표 → 세부목표를 연결하고, 세부목표별 SMART 자가점검과 실행 책임을 한눈에 확인합니다.</p>
+      </div>
+      <div class="hero-right"><span class="hero-tag">오프라인 사용</span><span class="hero-tag">자동 로컬 저장</span><span class="hero-tag">연구자 설계 도구 [A]</span></div>
+    </header>
+
+    <section class="context" aria-label="기관 및 사용자 설정">
+      <div class="input-group"><label for="org-input">적용 기관</label><input id="org-input" class="control" type="text" maxlength="120" placeholder="기관명을 입력하세요" autocomplete="off"></div>
+      <div class="input-group role"><label for="role-input">사용자 유형</label><select id="role-input" class="control"><option value="담당자">담당자</option><option value="부서장">부서장</option><option value="전 직원">전 직원</option></select></div>
+      <div class="help">이 기기에 입력한 내용은 자동 저장됩니다. 서버 전송 및 여러 기기 간 동기화는 지원하지 않습니다.</div>
+    </section>
+
+    <section class="stats" aria-label="진행 현황">
+      <div class="stat"><strong id="stat-total">0</strong><span>입력한 트리 노드</span></div>
+      <div class="stat"><strong id="stat-objectives">0</strong><span>세부목표 수</span></div>
+      <div class="stat"><strong id="stat-complete">0</strong><span>SMART 5개 체크 완료</span></div>
+      <div class="stat"><strong id="stat-needs">0</strong><span>SMART 체크 미완료</span></div>
+    </section>
+
+    <div class="workspace">
+      <aside class="panel editor" aria-labelledby="editor-heading">
+        <div class="panel-head"><h2 id="editor-heading">트리 입력 및 수정</h2><p>오른쪽 트리의 항목을 클릭하면 여기에서 내용을 바꿀 수 있습니다.</p></div>
+        <div class="editor-body" id="editor-body"></div>
+      </aside>
+
+      <section class="panel" aria-labelledby="tree-heading">
+        <div class="tree-head">
+          <div><h2 id="tree-heading">전체 구조 한 화면 개요</h2><p class="small" style="margin:0">모든 단계와 세부목표의 점검 상태를 펼쳐 표시합니다. 항목을 선택하여 편집할 수 있습니다.</p></div>
+          <div class="tree-actions">
+            <label class="zoom" for="zoom-input">화면 배율 <select id="zoom-input"><option value="0.7">70%</option><option value="0.85">85%</option><option value="1">100%</option><option value="1.15">115%</option></select></label>
+            <button id="copy-btn" class="btn btn-primary" type="button">문서 복사</button>
+            <button id="txt-btn" class="btn" type="button">TXT 저장</button>
+            <button id="print-btn" class="btn" type="button">인쇄</button>
+          </div>
+        </div>
+        <div class="legend"><span><i class="legend-mark"></i>선택·편집</span><span><i class="legend-mark ok"></i>SMART 체크 완료</span><span><i class="legend-mark warn"></i>미충족 조건·입력 누락</span><span>자가점검 결과이며 공식 평가등급이 아닙니다.</span></div>
+        <div id="tree-viewport" class="tree-viewport"><div id="tree-inner" class="tree-inner"><div id="tree-root"></div></div></div>
+        <div class="status-bar"><span id="save-status" class="saved" role="status">기기 내 저장 준비</span><span>항목 선택 → 왼쪽에서 수정</span></div>
+      </section>
+    </div>
+
+    <footer class="footnote">
+      <p><b>출처 구분:</b> 비전·미션·정책·목표의 방향 설정과 SMART의 원어 정의는 Roughton et al., <i>Safety Culture</i> (2019), Chapter 4, 인쇄 pp.72–84의 설명에 근거합니다 [S]. 구조화된 입력 트리, 자가체크, 완료 건수, 수정 힌트와 화면 구성은 연구자 설계 [A]입니다.</p>
+      <p><b>SMART:</b> Specific(구체적), Measurable(측정 가능), Attainable(달성 가능), Realistic(현실적), Timely(기한 명확). 체크 상태만으로 목표의 유효성이나 법규 준수 여부가 검증되지는 않습니다.</p>
+      <p><b>주의:</b> 실제 안전작업 승인, 위험성평가, 잠수작업 계획 및 장비 점검을 대체하지 않습니다. 개인·민감작전정보 입력을 피하고, 공용 기기에서 저장 데이터 관리에 유의하세요.</p>
+      <div style="margin-top:10px"><button class="btn btn-danger" type="button" id="reset-btn">이 기기의 트리 데이터 전체 초기화</button></div>
+    </footer>
+  </main>
+  <dialog id="copy-dialog"><h2>문서 직접 복사</h2><p class="small">브라우저가 자동 복사를 허용하지 않았습니다. 아래 텍스트를 선택하여 복사하세요.</p><textarea id="copy-fallback" readonly aria-label="복사용 문서"></textarea><div class="dialog-actions"><button class="btn btn-primary" id="dialog-close" type="button">닫기</button></div></dialog>
+<script>
+(function(){
+  'use strict';
+  const STORAGE_KEY='special_rescue_ch4_smart_tree_v1';
+  const TYPES=['vision','mission','policy','goal','objective'];
+  const LABELS={vision:'비전',mission:'미션',policy:'안전정책',goal:'목표',objective:'세부목표'};
+  const SMART=[
+    {id:'specific',en:'Specific',ko:'구체적',hint:'누가·무엇을·어디서·왜·어떻게 수행할지 명확하게 적어보세요.'},
+    {id:'measurable',en:'Measurable',ko:'측정 가능',hint:'진행·완료 여부를 판별할 수치나 확인 가능한 기준을 정의하세요.'},
+    {id:'attainable',en:'Attainable',ko:'달성 가능',hint:'책임자와 필요한 인력·장비·예산·시간이 확보 가능한지 점검하세요.'},
+    {id:'realistic',en:'Realistic',ko:'현실적',hint:'조직의 안전정책·우선순위와 실제 업무 여건에 맞는지 검토하세요.'},
+    {id:'timely',en:'Timely',ko:'기한 명확',hint:'완료 기한을 설정하고 관련 업무·훈련 일정과 충돌하는지 확인하세요.'}
+  ];
+  let counter=0;
+  const makeId=()=> 'node_'+Date.now().toString(36)+'_'+(++counter).toString(36);
+  const emptyNode=(type,parentId)=>({id:makeId(),type,parentId,title:'',description:'',owner:'',resources:'',deadline:'',smart:Object.fromEntries(SMART.map(x=>[x.id,false]))});
+  const emptyState=()=>{const root=emptyNode('vision',null);return {version:1,org:'해양경찰청 중앙해양특수구조단(본단)',role:'담당자',selectedId:root.id,zoom:'0.85',nodes:[root]};};
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function validStored(parsed){
+    if(!parsed||!Array.isArray(parsed.nodes)||parsed.nodes.length<1||parsed.nodes.length>3000)return false;
+    const ids=new Set();let roots=0;
+    for(const n of parsed.nodes){if(!n||typeof n.id!=='string'||ids.has(n.id)||!TYPES.includes(n.type)||typeof n.title!=='string')return false;ids.add(n.id);if(n.type==='vision'&&n.parentId===null)roots++;}
+    if(roots!==1)return false;
+    const map=new Map(parsed.nodes.map(n=>[n.id,n]));
+    for(const n of parsed.nodes){if(n.type==='vision')continue;const p=map.get(n.parentId);if(!p||TYPES.indexOf(n.type)!==TYPES.indexOf(p.type)+1)return false;}
+    return true;
+  }
+  let storeError=false;
+  function load(){
+    try {
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(!raw) return emptyState();
+      const data=JSON.parse(raw);
+      if(!validStored(data)) throw new Error('Invalid data');
+      return {
+        version:1,
+        org:typeof data.org==='string'?data.org.slice(0,120):'해양경찰청 중앙해양특수구조단(본단)',
+        role:['담당자','부서장','전 직원'].includes(data.role)?data.role:'담당자',
+        selectedId:data.selectedId,
+        zoom:['0.7','0.85','1','1.15'].includes(String(data.zoom))?String(data.zoom):'0.85',
+        nodes:data.nodes.map(n=>({
+          id:n.id,
+          type:n.type,
+          parentId:n.parentId,
+          title:n.title.slice(0,500),
+          description:String(n.description||'').slice(0,1300),
+          owner:String(n.owner||'').slice(0,100),
+          resources:String(n.resources||'').slice(0,1000),
+          deadline:/^\d{4}-\d{2}-\d{2}$/.test(n.deadline||'')?n.deadline:'',
+          smart:Object.fromEntries(SMART.map(x=>[x.id,n.smart?.[x.id]===true]))
+        }))
+      };
+    } catch(e) {
+      storeError=true;
+      return emptyState();
+    }
+  }
+  let state=load();
+  function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));$('save-status').textContent='✓ 이 기기에 자동 저장됨';$('save-status').className='saved';}catch(e){$('save-status').textContent='⚠ 자동 저장 실패 · TXT 저장을 권장합니다';$('save-status').className='';}}
+  const getNode=id=>state.nodes.find(n=>n.id===id);
+  const getChildren=id=>state.nodes.filter(n=>n.parentId===id);
+  const title=n=>n.title.trim()||'(미입력)';
+  const isSmartDone=n=>SMART.every(x=>n.smart[x.id]===true);
+  function missingFields(n){const a=[];if(!n.title.trim())a.push('세부목표 내용');if(!n.owner.trim())a.push('책임자');if(!n.resources.trim())a.push('자원');if(!n.deadline)a.push('기한');return a;}
+  function missingHints(n){return SMART.filter(x=>n.smart[x.id]!==true).map(x=>'['+x.en+'] '+x.hint);}
+  function path(n){const out=[];let cur=n;while(cur){out.unshift(LABELS[cur.type]+': '+title(cur));cur=getNode(cur.parentId);}return out;}
+  function renderStats(){const obj=state.nodes.filter(n=>n.type==='objective');$('stat-total').textContent=state.nodes.filter(n=>n.title.trim()).length;$('stat-objectives').textContent=obj.length;$('stat-complete').textContent=obj.filter(isSmartDone).length;$('stat-needs').textContent=obj.filter(n=>!isSmartDone(n)).length;}
+  function renderEditor(){
+    let n=getNode(state.selectedId);if(!n){n=state.nodes[0];state.selectedId=n.id;}
+    const canAdd=n.type!=='objective',next=TYPES[TYPES.indexOf(n.type)+1];
+    let html=`<div class="mini-eyebrow">선택: ${esc(LABELS[n.type])}</div><div class="breadcrumb">${path(n).map(esc).join(' &rsaquo; ')}</div>
+      <div class="field"><label for="edit-title">${esc(LABELS[n.type])} 내용 <span aria-hidden="true">*</span></label><textarea id="edit-title" class="control" data-field="title" maxlength="500" rows="2" placeholder="${esc(LABELS[n.type])}의 내용을 직접 입력하세요">${esc(n.title)}</textarea><div class="micro">실제 기관의 비전·정책 내용은 확인된 문서에서 직접 입력하세요.</div></div>
+      <div class="field"><label for="edit-description">설명 / 근거 메모 (선택)</label><textarea id="edit-description" class="control" data-field="description" maxlength="1300" rows="2" placeholder="메모, 관련 문서 등을 적을 수 있습니다">${esc(n.description)}</textarea></div>`;
+    if(n.type==='objective'){
+      html+=`<hr class="divider"><h3>실행 세부정보</h3>
+        <div class="field"><label for="edit-owner">책임자 (직위·역할 권장)</label><input class="control" data-field="owner" id="edit-owner" maxlength="100" value="${esc(n.owner)}" placeholder="예: 업무 책임 직위"></div>
+        <div class="field"><label for="edit-resources">필요 자원</label><textarea class="control" data-field="resources" id="edit-resources" maxlength="1000" rows="2" placeholder="예: 필요 인력, 장비, 예산, 시간">${esc(n.resources)}</textarea></div>
+        <div class="field"><label for="edit-deadline">완료 기한</label><input class="control" data-field="deadline" type="date" id="edit-deadline" value="${esc(n.deadline)}"></div>
+        <hr class="divider"><h3>SMART 5조건 자가점검</h3><p class="smart-note">각 기준을 스스로 검토한 뒤 해당되면 체크하세요. 체크 결과는 자기 선언이며, 실증적으로 검증된 평가점수가 아닙니다.</p>
+        <div class="checks">${SMART.map(x=>`<div class="check-row"><label for="sm-${x.id}"><input id="sm-${x.id}" type="checkbox" data-smart="${x.id}" ${n.smart[x.id]?'checked':''}><span>${esc(x.ko)}</span></label><span class="term">${x.en}</span></div>`).join('')}</div>
+        <div id="editor-hints" aria-live="polite"></div>`;
+    }
+    html+=`<div class="form-actions">${canAdd?`<button type="button" class="btn btn-primary" data-action="add">+ 하위 ${esc(LABELS[next])} 추가</button>`:''}${n.type!=='vision'?'<button type="button" class="btn btn-danger" data-action="delete">선택 항목 삭제</button>':''}</div>`;
+    $('editor-body').innerHTML=html;
+    updateEditorHints(n);
+  }
+  function updateEditorHints(n){const area=$('editor-hints');if(!area)return;const hints=missingHints(n),missing=missingFields(n),count=SMART.filter(x=>n.smart[x.id]).length;
+    let html=`<p class="small" style="margin:13px 0 7px"><strong style="color:#3a5668">자가 체크 ${count}/5</strong> · ${hints.length?'아래 항목을 수정해보세요.':'SMART 5조건 모두 체크됨 (자기 선언)'}</p>`;
+    const all=[...hints,...(missing.length?['[필수 입력] '+missing.join(' · ')+'을(를) 입력하세요.']:[])];
+    html+=`<ul class="hint-list">${all.length?all.map(x=>`<li>${esc(x)}</li>`).join(''):'<li class="ready">✓ 체크 5개와 기본 입력 필드가 모두 채워졌습니다. 실제 적절성은 별도 검토가 필요합니다.</li>'}</ul>`;
+    area.innerHTML=html;
+  }
+  function treeHTML(id){const n=getNode(id);if(!n)return '';const kids=getChildren(n.id);const selected=n.id===state.selectedId;const obj=n.type==='objective';const checkCount=SMART.filter(x=>n.smart[x.id]).length;
+    const metas=obj?`<div class="meta"><span class="meta-pill ${checkCount===5?'done':'todo'}">SMART ${checkCount}/5</span><span class="meta-pill" title="책임자">책임 ${esc(n.owner||'미입력')}</span><span class="meta-pill" title="필요 자원">자원 ${esc(n.resources||'미입력')}</span><span class="meta-pill" title="기한">기한 ${esc(n.deadline||'미입력')}</span></div>`:'';
+    const add=n.type!=='objective'?`<button type="button" class="mini-add" data-add="${esc(n.id)}" title="하위 ${LABELS[TYPES[TYPES.indexOf(n.type)+1]]} 추가" aria-label="${LABELS[TYPES[TYPES.indexOf(n.type)+1]]} 추가">+</button>`:'';
+    const missing=obj?missingHints(n):[];const blanks=obj?missingFields(n):[];
+    const extras=obj?`<div class="objective-extras" aria-label="SMART 조건 요약">${SMART.map(x=>`<span class="micro-chip ${n.smart[x.id]?'yes':'no'}">${n.smart[x.id]?'✓':'○'} ${x.en}</span>`).join('')}</div>${(missing.length||blanks.length)?`<div class="feedback">${missing.length?'미충족: '+esc(SMART.filter(x=>!n.smart[x.id]).map(x=>x.en).join(' · ')):''}${missing.length&&blanks.length?' | ':''}${blanks.length?'입력 누락: '+esc(blanks.join(' · ')):''}</div>`:''}`:'';
+    return `<li class="tree-item ${obj?'objective-item':''}"><div class="node ${selected?'selected':''}"><button type="button" class="node-select" data-select="${esc(n.id)}" ${selected?'aria-current="true"':''} title="선택하여 편집"><span class="type ${n.type}">${LABELS[n.type]}</span><span><span class="node-title ${n.title.trim()?'':'isblank'}">${esc(title(n))}</span>${n.description.trim()?`<span class="node-description">${esc(n.description)}</span>`:''}</span></button>${metas}${add}</div>${extras}${kids.length?`<ul>${kids.map(c=>treeHTML(c.id)).join('')}</ul>`:''}</li>`;
+  }
+  function renderTree(){const root=state.nodes.find(n=>n.type==='vision');$('tree-root').innerHTML=root?`<ul class="tree-list">${treeHTML(root.id)}</ul>`:'<div class="empty-tree"><strong>비전 없음</strong>데이터를 초기화하고 다시 시작해 주세요.</div>';$('tree-inner').style.zoom=state.zoom;}
+  function renderAll(){renderStats();renderEditor();renderTree();$('org-input').value=state.org;$('role-input').value=state.role;$('zoom-input').value=state.zoom;}
+  function addChild(parentId){const parent=getNode(parentId);if(!parent||parent.type==='objective')return;const type=TYPES[TYPES.indexOf(parent.type)+1];const child=emptyNode(type,parent.id);state.nodes.push(child);state.selectedId=child.id;persist();renderAll();$('edit-title')?.focus();}
+  function deleteBranch(id){const n=getNode(id);if(!n||n.type==='vision')return;const all=new Set([id]);for(let changed=true;changed;){changed=false;for(const x of state.nodes){if(x.parentId&&all.has(x.parentId)&&!all.has(x.id)){all.add(x.id);changed=true;}}}if(!window.confirm(`${LABELS[n.type]}와 하위 항목 총 ${all.size}개를 삭제할까요? 이 기기의 저장 데이터에서도 삭제됩니다.`))return;state.nodes=state.nodes.filter(x=>!all.has(x.id));state.selectedId=n.parentId;persist();renderAll();}
+  function documentText(){
+    const lines=['중앙해양특수구조단 안전문화 방향 설정 · SMART 목표 트리','='.repeat(53),'적용 기관: '+(state.org.trim()||'(미입력)'),'사용자 유형: '+state.role,'출력 일시: '+new Date().toLocaleString('ko-KR'),'','[해석 안내] SMART 5조건 체크는 자기 선언이며 인증 척도·안전작업 승인 결과가 아닙니다.','[출처] Roughton et al., Safety Culture (2019), Chapter 4, pp.72–84 [S].','[도구] 트리·체크 방식·수정 힌트는 연구자 설계 [A].','','[전체 계획 트리]'];
+    const root=state.nodes.find(n=>n.type==='vision');
+    function walk(n,depth){const lead='  '.repeat(depth);lines.push(lead+'['+LABELS[n.type]+'] '+title(n));if(n.description.trim())lines.push(lead+'  설명: '+n.description.trim());if(n.type==='objective'){lines.push(lead+'  책임자: '+(n.owner.trim()||'(미입력)'));lines.push(lead+'  필요 자원: '+(n.resources.trim()||'(미입력)'));lines.push(lead+'  기한: '+(n.deadline||'(미입력)'));lines.push(lead+'  SMART 자가점검: '+SMART.filter(x=>n.smart[x.id]).length+'/5');for(const x of SMART)lines.push(lead+'    '+(n.smart[x.id]?'[✓] ':'[ ] ')+x.en+' ('+x.ko+')');for(const h of missingHints(n))lines.push(lead+'  수정 힌트: '+h);const blanks=missingFields(n);if(blanks.length)lines.push(lead+'  입력 누락: '+blanks.join(', '));}for(const ch of getChildren(n.id))walk(ch,depth+1);}
+    if(root)walk(root,0);
+    const objs=state.nodes.filter(n=>n.type==='objective');lines.push('','[진행 현황]','세부목표: '+objs.length+'건','SMART 5조건 모두 체크: '+objs.filter(isSmartDone).length+'건','SMART 미체크 조건이 있는 세부목표: '+objs.filter(n=>!isSmartDone(n)).length+'건','', '※ 객관적인 효과·적합성·법적 준수 여부는 본 체크 결과만으로 판정할 수 없습니다.');return lines.join('\n');
+  }
+  function fallbackCopy(text){const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';ta.style.top='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=!!document.execCommand('copy');}catch(e){}ta.remove();return ok;}
+  function manualDialog(text){$('copy-fallback').value=text;const dlg=$('copy-dialog');if(typeof dlg.showModal==='function'){dlg.showModal();$('copy-fallback').focus();$('copy-fallback').select();}else{window.prompt('문서를 복사하세요:',text);}}
+  async function copyText(){const text=documentText();try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);$('save-status').textContent='✓ 전체 문서를 복사했습니다';return;}}catch(e){}if(fallbackCopy(text)){$('save-status').textContent='✓ 전체 문서를 복사했습니다';return;}manualDialog(text);}
+  function txtDownload(){const blob=new Blob(['\ufeff',documentText()],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='Chapter4_안전문화_목표트리_'+new Date().toISOString().slice(0,10)+'.txt';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  $('editor-body').addEventListener('input',e=>{const n=getNode(state.selectedId);if(!n)return;if(e.target.matches('[data-field]')){const f=e.target.dataset.field;if(['title','description','owner','resources','deadline'].includes(f)){n[f]=e.target.value;persist();renderStats();renderTree();if(n.type==='objective')updateEditorHints(n);}}else if(e.target.matches('[data-smart]')){const f=e.target.dataset.smart;if(SMART.some(x=>x.id===f)){n.smart[f]=!!e.target.checked;persist();renderStats();renderTree();updateEditorHints(n);}}});
+  $('editor-body').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;if(b.dataset.action==='add')addChild(state.selectedId);if(b.dataset.action==='delete')deleteBranch(state.selectedId);});
+  $('tree-root').addEventListener('click',e=>{const add=e.target.closest('[data-add]');if(add){addChild(add.dataset.add);return;}const select=e.target.closest('[data-select]');if(select&&getNode(select.dataset.select)){state.selectedId=select.dataset.select;persist();renderEditor();renderTree();}});
+  $('org-input').addEventListener('input',e=>{state.org=e.target.value.slice(0,120);persist();});
+  $('role-input').addEventListener('change',e=>{state.role=e.target.value;persist();});
+  $('zoom-input').addEventListener('change',e=>{state.zoom=e.target.value;persist();renderTree();});
+  $('copy-btn').addEventListener('click',copyText);$('txt-btn').addEventListener('click',txtDownload);$('print-btn').addEventListener('click',()=>window.print());
+  $('reset-btn').addEventListener('click',()=>{if(!window.confirm('전체 트리와 세부목표, SMART 체크를 초기화할까요? 초기화 후 복구할 수 없습니다.'))return;state=emptyState();persist();renderAll();$('edit-title')?.focus();});
+  $('dialog-close').addEventListener('click',()=>$('copy-dialog').close());
+  renderAll();if(storeError){$('save-status').textContent='⚠ 기존 저장 데이터를 읽지 못해 빈 트리로 시작했습니다';$('save-status').className='';}else persist();
+})();
+</script>
+</body>
+</html>

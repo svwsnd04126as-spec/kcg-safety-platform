@@ -1,0 +1,3410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중앙해양특수구조단 「안전문화 통합척도 플랫폼」</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            kcgNavy: '#0B192C',
+            kcgDeep: '#07111E',
+            kcgCyan: '#00A8E8',
+            kcgAmber: '#F59E0B',
+            kcgSlate: '#F1F5F9'
+          },
+          fontFamily: {
+            sans: ['Pretendard', 'Malgun Gothic', '맑은 고딕', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #E2E8F0; }
+    ::-webkit-scrollbar-thumb { background: #64748B; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0B192C; }
+
+    /* Print Optimization */
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #FFFFFF !important; }
+      .print-break { page-break-inside: avoid; }
+      .shadow-lg, .shadow-md, .shadow-sm { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
+    }
+
+    /* Cycle Node Active Pulse */
+    .cycle-node-active {
+      box-shadow: 0 0 0 4px rgba(0, 168, 232, 0.35);
+      transform: translateY(-2px);
+    }
+    .likert-btn-selected {
+      background-color: #0B192C !important;
+      color: #FFFFFF !important;
+      border-color: #00A8E8 !important;
+      box-shadow: 0 0 0 2px #00A8E8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Message Container (No alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md no-print"></div>
+
+  <!-- Confirmation Modal (Replaces confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">작업 확인</h3>
+      </div>
+      <p id="confirmMessage" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">취소</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 text-white hover:bg-red-700 transition">확인 실행</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER & GLOBAL UTILITY BAR                                       -->
+  <!-- ===================================================================== -->
+  <header class="bg-kcgNavy text-white border-b border-slate-800 sticky top-0 z-40 shadow-lg no-print">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-kcgCyan to-blue-700 flex items-center justify-center shadow-md shrink-0">
+            <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-kcgCyan/20 text-kcgCyan border border-kcgCyan/40 rounded-md">KCG Central Maritime Special Rescue Team</span>
+              <span class="px-2 py-0.5 text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30 rounded-md">Zero-Hallucination Verified</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white mt-0.5">
+              중앙해양특수구조단 「안전문화 통합척도 플랫폼」
+            </h1>
+          </div>
+        </div>
+
+        <!-- Global Data Management Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button onclick="loadDemoDataset(true)" class="px-3 py-1.5 rounded-xl bg-kcgCyan hover:bg-sky-500 text-kcgNavy font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i> 데모 샘플(12명) 로드
+          </button>
+          <button onclick="exportRecordsJSON()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1 border border-slate-700 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-kcgCyan"></i> JSON 내보내기
+          </button>
+          <button onclick="exportRecordsCSV()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1 border border-slate-700 transition">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i> CSV 내보내기
+          </button>
+          <label class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1 border border-slate-700 transition cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i> JSON 가져오기
+            <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="importRecordsJSON(event)" />
+          </label>
+          <button onclick="window.print()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1 border border-slate-700 transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5 text-purple-400"></i> 인쇄/PDF
+          </button>
+          <button onclick="confirmResetAll()" class="px-2.5 py-1.5 rounded-xl bg-red-950/70 hover:bg-red-900 text-red-200 font-semibold text-xs flex items-center gap-1 border border-red-800/60 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 7-STEP CLOSED-LOOP SAFETY MANAGEMENT NAVIGATOR BAR -->
+      <div class="mt-3 pt-2.5 border-t border-slate-800/90">
+        <div class="flex items-center justify-between gap-2 overflow-x-auto pb-1">
+          <div class="text-[11px] font-bold text-kcgAmber shrink-0 flex items-center gap-1 mr-1">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 7단계 개선 순환모형:
+          </div>
+          <div id="globalStepperBar" class="flex items-center gap-1 sm:gap-1.5 text-xs shrink-0">
+            <!-- Dynamically Rendered 7 Steps -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 MAIN TABS NAVIGATION -->
+      <nav class="mt-2.5 flex space-x-1 overflow-x-auto pb-0.5" aria-label="Main Tabs">
+        <button onclick="switchMainTab('tab0')" id="btn-tab0" class="main-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="landmark" class="w-4 h-4"></i> [Tab 0] 거버넌스 & 대비태세 허브
+        </button>
+        <button onclick="switchMainTab('tab1')" id="btn-tab1" class="main-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i> [Tab 1] ① 안전인식 진단 (25문항)
+        </button>
+        <button onclick="switchMainTab('tab2')" id="btn-tab2" class="main-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> [Tab 2] ② 인식 차이 & 통합 평가·처방
+        </button>
+        <button onclick="switchMainTab('tab3')" id="btn-tab3" class="main-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="git-Pull-request" class="w-4 h-4"></i> [Tab 3] ①~⑦ 안전관리 개선 순환모형
+        </button>
+        <button onclick="switchMainTab('tab4')" id="btn-tab4" class="main-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="wrench" class="w-4 h-4"></i> [Tab 4] Appendix Smart Tool (4종)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE CONTAINER                                              -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 0: PLATFORM HUB (거버넌스 & 출동·자격 대비태세 포털)            -->
+    <!-- =================================================================== -->
+    <section id="tab0" class="tab-panel space-y-6">
+      <!-- Top Statutory Authority & Immunity Banner -->
+      <div class="bg-gradient-to-r from-kcgNavy via-slate-900 to-kcgNavy text-white rounded-2xl p-6 shadow-lg border border-slate-700">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-700/80 pb-4 mb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-kcgAmber/20 text-amber-300 border border-amber-400/40 mb-2">
+              <i data-lucide="scale" class="w-3.5 h-3.5"></i> 법정 현장 안전권한 및 적극행정 면책 선언
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold">중앙해양특수구조단 본단 특수구조팀 안전 거버넌스 헌장</h2>
+          </div>
+          <div class="flex items-center gap-3 bg-slate-800/90 px-4 py-3 rounded-xl border border-slate-700 shrink-0">
+            <div>
+              <div class="text-xs text-slate-400">누적 진단 데이터</div>
+              <div class="text-xl font-extrabold text-kcgCyan"><span id="hubTotalRecords">0</span>건</div>
+            </div>
+            <div class="h-8 w-px bg-slate-700"></div>
+            <div>
+              <div class="text-xs text-slate-400">특수구조팀 평균</div>
+              <div class="text-xl font-extrabold text-amber-400"><span id="hubTeamAvg">0.00</span> / 5.00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- Card 1 -->
+          <div class="bg-slate-800/75 rounded-xl p-4 border border-slate-700/80">
+            <div class="flex items-center gap-2 text-kcgCyan font-bold text-sm mb-1.5">
+              <i data-lucide="heart-pulse" class="w-4 h-4"></i> 최우선 가치 (생명 우선)
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">
+              수난구호의 최우선 순위는 언제나 <strong>'사람의 생명'</strong>이며, 모든 수중구조 전술과 자원 배분은 인명 보호를 최상위 기준으로 한다.
+            </p>
+            <div class="mt-2.5 text-[11px] text-slate-400 font-medium border-t border-slate-700/70 pt-1.5">
+              근거: 수상에서의 수색·구조 등에 관한 법률 시행령 제3조
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-slate-800/75 rounded-xl p-4 border border-amber-500/40">
+            <div class="flex items-center gap-2 text-amber-400 font-bold text-sm mb-1.5">
+              <i data-lucide="octagon-alert" class="w-4 h-4"></i> 현장 안전중지권 보장
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">
+              기상·해상 상태 등으로 <strong>구조대원의 생명에 중대한 위험</strong>이 있다고 판단 시 구조활동을 미실시·중지할 법적 권한이 있으며, 잠수감독관은 <strong>계급 무관 현장 안전중지 권한</strong>을 행사한다.
+            </p>
+            <div class="mt-2.5 text-[11px] text-slate-400 font-medium border-t border-slate-700/70 pt-1.5">
+              근거: 수상구조법 제16조제5항, 제17조제2항제6호 / USN Diving Manual Ch.6~8
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="bg-slate-800/75 rounded-xl p-4 border border-slate-700/80">
+            <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-1.5">
+              <i data-lucide="shield" class="w-4 h-4"></i> 긴급구조 적극행정 면책
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">
+              긴급구조활동 중 불가피하게 발생한 결과에 대하여 <strong>고의 또는 중대한 과실이 없는 경우</strong> 징계 등 책임을 면제하여 적극적 안전 판단을 보호한다.
+            </p>
+            <div class="mt-2.5 text-[11px] text-slate-400 font-medium border-t border-slate-700/70 pt-1.5">
+              근거: 재난 및 안전관리 기본법 제77조의2
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="bg-slate-800/75 rounded-xl p-4 border border-slate-700/80">
+            <div class="flex items-center gap-2 text-sky-300 font-bold text-sm mb-1.5">
+              <i data-lucide="siren" class="w-4 h-4"></i> 중특단 출동 및 편성 기준
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">
+              관할 구조대 대응 곤란 <strong>고난도·위험 사고, 장기 대규모 사고, 중특단 특수장비 필요 수색·구조</strong> 시 출동하며 국가 재난 시 특수기동구조대로 편성·파견된다.
+            </p>
+            <div class="mt-2.5 text-[11px] text-slate-400 font-medium border-t border-slate-700/70 pt-1.5">
+              근거: 중특단 운영규칙 제15조 / 재난안전법 제14조의2제2항, 시행령 제18조의2
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid: Readiness Self-Check Widget + Scale Module Registry -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Readiness Interactive Widget (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-kcgNavy flex items-center gap-2">
+                <i data-lucide="user-check" class="w-5 h-5 text-kcgCyan"></i>
+                특수구조대원 기본 자격·건강·근무 대비태세 자가점검
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">중특단 운영규칙(훈령 제9호, 2026. 3. 12. 시행), 수상구조법 및 USN Diving Manual 기준</p>
+            </div>
+            <span id="readinessBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">점검률 0%</span>
+          </div>
+
+          <div class="space-y-3" id="readinessChecklistContainer">
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" class="readiness-chk mt-1 w-4 h-4 accent-kcgNavy rounded" onchange="updateReadinessStatus()" checked />
+              <div class="text-xs sm:text-sm">
+                <div class="font-bold text-slate-800">[선발·유지 자격] 1급 구조사 이상 자격 및 60피트(fsw) 이상 압력내성검사 통과</div>
+                <div class="text-xs text-slate-500 mt-0.5">심해잠수 임무 수행을 위한 산소독성·압력내성 적합 판정 유지 (중특단 운영규칙 제10조 / USN Diving Manual Ch.18-7)</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" class="readiness-chk mt-1 w-4 h-4 accent-kcgNavy rounded" onchange="updateReadinessStatus()" checked />
+              <div class="text-xs sm:text-sm">
+                <div class="font-bold text-slate-800">[정례 체력검정] 연 1회 정례 체력측정 기준 통과 (육상 순환운동 & 해상 500m 맨몸수영)</div>
+                <div class="text-xs text-slate-500 mt-0.5">연령별 배점 기준 충족 확인 — 미달 시 인사위원회 심의를 통한 구조업무 배제 가능 (중특단 운영규칙 제21조 및 별표 2)</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" class="readiness-chk mt-1 w-4 h-4 accent-kcgNavy rounded" onchange="updateReadinessStatus()" checked />
+              <div class="text-xs sm:text-sm">
+                <div class="font-bold text-slate-800">[특수검진·치료] 연 1회 이상 특수신체검사 이수 및 필요 시 고압산소치료 관리</div>
+                <div class="text-xs text-slate-500 mt-0.5">심해잠수사 건강검진 및 고압 환경 노출 대원 의학적 적격성 확보 (중특단 운영규칙 제29조 / 수상구조법 제30조의12)</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" class="readiness-chk mt-1 w-4 h-4 accent-kcgNavy rounded" onchange="updateReadinessStatus()" checked />
+              <div class="text-xs sm:text-sm">
+                <div class="font-bold text-slate-800">[4교대 및 휴게 보장] 본단 4교대(상황대기-비번-비번-주간), 인수인계(08:30~09:00), 8시간당 1시간 이상 휴게</div>
+                <div class="text-xs text-slate-500 mt-0.5">교대 시간 엄수 및 장비·상황 인수인계 누락 방지 (중특단 운영규칙 제11조 및 별표 1)</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" class="readiness-chk mt-1 w-4 h-4 accent-kcgNavy rounded" onchange="updateReadinessStatus()" checked />
+              <div class="text-xs sm:text-sm">
+                <div class="font-bold text-slate-800">[잠수 전 수면·피로 관리] 일반 잠수 최소 4~5시간, 혼합기체 잠수 24시간 내 최소 8시간 수면 확보</div>
+                <div class="text-xs text-slate-500 mt-0.5">수면 부족에 의한 판단력 저하 및 감압병(DCS) 감수성 증가 예방 (USN Diving Manual Ch.6)</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Scale Module Registry (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-kcgNavy flex items-center gap-2 mb-1">
+              <i data-lucide="layers" class="w-5 h-5 text-kcgAmber"></i>
+              통합척도 모듈 레지스트리 (Scale Module Registry)
+            </h3>
+            <p class="text-xs text-slate-500 mb-4">검증된 핵심 모듈 및 향후 확장 가능한 표준 JSON 척도 슬롯</p>
+
+            <!-- Active Core Module 1 -->
+            <div class="rounded-2xl p-5 bg-gradient-to-br from-slate-900 to-kcgNavy text-white border border-kcgCyan/50 shadow-md mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">● 활성 핵심 모듈 1</span>
+                <span class="text-xs text-slate-300 font-semibold">5대 영역 · 25문항 (125점 만점)</span>
+              </div>
+              <h4 class="text-base font-extrabold text-white mb-1.5">수중구조 임무 안전인식 진단척도 (Ch.16 통합)</h4>
+              <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                Roughton et al.(2019) 제16장(전문성 계층, 부족 지식 공식화, 교차검증, 10,000% 준수, IPO 큐레이션)을 핵심 틀로 중특단 운영규칙·USN Diving Manual·수상구조법·재난안전법을 결합한 검증 척도.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="switchMainTab('tab1')" class="flex-1 py-2.5 px-4 rounded-xl bg-kcgCyan hover:bg-sky-400 text-kcgNavy font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="play" class="w-4 h-4"></i> [Step ①] 안전인식 진단 시작
+                </button>
+                <button onclick="switchMainTab('tab3')" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs flex items-center justify-center gap-1 border border-slate-700 transition">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 7단계 순환모형
+                </button>
+              </div>
+            </div>
+
+            <!-- Custom Scale JSON Importer Slot (Zero-Hallucination Compliant) -->
+            <div class="rounded-2xl p-4 bg-slate-50 border-2 border-dashed border-slate-300">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-200 text-slate-700">표준 척도 모듈 확장 슬롯</span>
+                <span id="customModuleCountBadge" class="text-[11px] font-bold text-kcgCyan">등록된 확장 모듈: 0개</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-800 mb-1">특수구조팀 10대 분장 사무(제7조제2항제1호~제10호) & 후속 챕터 업로더</h4>
+              <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                무환각(Zero-Hallucination) 원칙에 따라 임의의 가짜 문항을 생성하지 않으며, 검증 완료된 후속 척도 JSON 파일만 안전하게 등록·열람할 수 있습니다.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <label class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs border border-slate-300 cursor-pointer flex items-center gap-1.5 transition">
+                  <i data-lucide="file-plus-2" class="w-3.5 h-3.5 text-kcgCyan"></i> 검증 척도 JSON 업로드
+                  <input type="file" accept=".json" class="hidden" onchange="uploadCustomScaleModule(event)" />
+                </label>
+                <button onclick="downloadScaleSchemaTemplate()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="file-code" class="w-3.5 h-3.5"></i> 표준 스키마 템플릿 다운로드
+                </button>
+              </div>
+              <div id="customModulesList" class="mt-3 space-y-1.5 hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: STEP ① 안전인식 진단 (25문항 Interactive 진단척도)            -->
+    <!-- =================================================================== -->
+    <section id="tab1" class="tab-panel hidden space-y-6">
+      <!-- Respondent Metadata Form -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-200">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-kcgCyan/15 text-sky-700">Step ① 안전인식 진단 (Pre-Test & Re-Diagnosis)</span>
+            <h2 class="text-xl font-extrabold text-kcgNavy mt-1">중앙해양특수구조단 특수구조팀 「수중구조 안전인식 진단척도」</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button onclick="fillSampleSurveyResponses('high')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-200 flex items-center gap-1 transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 응답 샘플 채우기(양호/탁월)
+            </button>
+            <button onclick="fillSampleSurveyResponses('gap')" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200 flex items-center gap-1 transition">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> 응답 샘플(취약·개선필요)
+            </button>
+            <button onclick="highlightUnanswered()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 transition">
+              <i data-lucide="search" class="w-3.5 h-3.5"></i> 미응답 문항 찾기
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">진단 차수 구분</label>
+            <select id="metaPhase" onchange="checkPreTestMatch()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm font-semibold bg-slate-50 focus:outline-none focus:border-kcgCyan">
+              <option value="1차 초기진단(Pre-Test)">1차 초기진단(Pre-Test)</option>
+              <option value="2차 재진단(Re-Diagnosis)">2차 재진단(Re-Diagnosis, 개선조치 후)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">식별 코드 (익명/이니셜)</label>
+            <input type="text" id="metaCode" value="KCG-SRT-13" oninput="checkPreTestMatch()" placeholder="예: KCG-SRT-01" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm font-semibold focus:outline-none focus:border-kcgCyan" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">소속 반 (4교대 반영)</label>
+            <select id="metaSquad" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm font-semibold bg-white focus:outline-none focus:border-kcgCyan">
+              <option value="1반">1반</option>
+              <option value="2반">2반</option>
+              <option value="3반">3반</option>
+              <option value="4반">4반</option>
+              <option value="상황관리·지원">상황관리·지원</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">수중구조 직책</label>
+            <select id="metaRole" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm font-semibold bg-white focus:outline-none focus:border-kcgCyan">
+              <option value="잠수감독관(Diving Supervisor)">잠수감독관(Diving Supervisor)</option>
+              <option value="주잠수사(Diver)" selected>주잠수사(Diver)</option>
+              <option value="대기잠수사(Standby Diver)">대기잠수사(Standby Diver)</option>
+              <option value="텐더·기록수(Tender & Log Keeper)">텐더·기록수(Tender & Log Keeper)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">잠수 실무 경력 (1만 시간 연동)</label>
+            <select id="metaCareer" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm font-semibold bg-white focus:outline-none focus:border-kcgCyan">
+              <option value="5년 미만">5년 미만 (숙련 형성기)</option>
+              <option value="5년 이상 ~ 10년 미만" selected>5년 이상 ~ 10년 미만 (1만 시간 SME 진입)</option>
+              <option value="10년 이상 ~ 15년 미만">10년 이상 ~ 15년 미만 (선임 SME)</option>
+              <option value="15년 이상">15년 이상 (베테랑 Master SME)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pre-Test Match Info Banner (for Re-Diagnosis) -->
+        <div id="reDiagMatchBanner" class="hidden mt-4 p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="git-compare" class="w-4 h-4 text-kcgCyan shrink-0"></i>
+            <span id="reDiagMatchText" class="font-semibold">동일 식별코드의 1차 초기진단 기록이 확인되었습니다. 제출 시 전·후 비교 데이터가 자동 연동됩니다.</span>
+          </div>
+        </div>
+
+        <!-- Sticky Progress & Domain Filter -->
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex-1">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-700">응답 진행률 (<span id="answeredCount">0</span> / 25문항)</span>
+              <span id="progressPercentText" class="text-kcgCyan">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="surveyProgressBar" class="h-full bg-gradient-to-r from-kcgNavy to-kcgCyan transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Domain Filter Buttons -->
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <button onclick="filterSurveyDomain('ALL')" class="domain-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-kcgNavy text-white" data-dom="ALL">전체 (25)</button>
+            <button onclick="filterSurveyDomain('I')" class="domain-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-dom="I">영역 I</button>
+            <button onclick="filterSurveyDomain('II')" class="domain-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-dom="II">영역 II</button>
+            <button onclick="filterSurveyDomain('III')" class="domain-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-dom="III">영역 III</button>
+            <button onclick="filterSurveyDomain('IV')" class="domain-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-dom="IV">영역 IV</button>
+            <button onclick="filterSurveyDomain('V')" class="domain-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-dom="V">영역 V</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 25 Questions Container -->
+      <div id="surveyQuestionsContainer" class="space-y-5">
+        <!-- Rendered dynamically from strict 25-item array -->
+      </div>
+
+      <!-- Submit Bar -->
+      <div class="bg-kcgNavy text-white rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <div class="text-xs text-kcgCyan font-bold">진단 제출 및 Step ② 인식 차이 확인 연동</div>
+          <div class="text-sm font-semibold text-slate-200">제출 즉시 팀 누적 DB에 저장되며 종합 점수·출처 평가 및 개선 순환모형으로 이동합니다.</div>
+        </div>
+        <button onclick="submitSurveyDiagnosis()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-kcgCyan hover:bg-sky-400 text-kcgNavy font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i> 진단 완료 및 결과·개선안 분석하기
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: STEP ② 인식 차이 확인 & 통합 ANALYTICS (평가·차트·처방)       -->
+    <!-- =================================================================== -->
+    <section id="tab2" class="tab-panel hidden space-y-6">
+      <!-- Target Record Selector Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-kcgNavy text-kcgCyan flex items-center justify-center shrink-0">
+            <i data-lucide="bar-chart-big" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-kcgCyan">Step ② 인식 차이(Gap) 확인 & 근거 기반 종합 평가</span>
+            <h2 class="text-lg font-extrabold text-kcgNavy">개인·반별·직책·경력별 다차원 분석 대시보드</h2>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-bold text-slate-600">분석 대상 대원 선택:</label>
+          <select id="activeRecordSelect" onchange="onChangeActiveRecord(this.value)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 text-kcgNavy focus:outline-none focus:border-kcgCyan min-w-[260px]">
+          </select>
+          <button onclick="goToCycleStep(3)" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1.5 transition">
+            <i data-lucide="arrow-right-circle" class="w-4 h-4"></i> Step ③ 위험·원인 검토로 이동
+          </button>
+        </div>
+      </div>
+
+      <!-- (가) 진단 결과 종합 평가 카드 (점수 포함 + 하단 출처 근거 명시 필수) -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 print-break">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-kcgNavy text-white">가. 진단 결과 종합 평가</span>
+              <span id="evalMetaBadge" class="text-xs font-bold text-slate-600"></span>
+            </div>
+            <h3 id="evalLevelTitle" class="text-xl sm:text-2xl font-extrabold text-kcgNavy mt-1">-</h3>
+            <p id="evalSummaryDesc" class="text-sm text-slate-700 mt-1 leading-relaxed"></p>
+          </div>
+
+          <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 shrink-0">
+            <div class="text-center px-2">
+              <div class="text-xs font-bold text-slate-500">총점 (125점 만점)</div>
+              <div id="evalTotalScore" class="text-3xl font-black text-kcgNavy mt-0.5">0점</div>
+            </div>
+            <div class="h-10 w-px bg-slate-300"></div>
+            <div class="text-center px-2">
+              <div class="text-xs font-bold text-slate-500">문항 평균 (5.00 만점)</div>
+              <div id="evalAvgScore" class="text-3xl font-black text-kcgCyan mt-0.5">0.00</div>
+            </div>
+            <div class="h-10 w-px bg-slate-300"></div>
+            <div class="text-center px-2">
+              <div class="text-xs font-bold text-slate-500">성숙도 등급</div>
+              <div id="evalGradePill" class="mt-1 px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Domain Scores Breakdown Table -->
+        <div class="mt-5 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-y border-slate-200">
+                <th class="py-2.5 px-3 font-bold">진단 영역</th>
+                <th class="py-2.5 px-3 font-bold text-center">영역 합계 (25점)</th>
+                <th class="py-2.5 px-3 font-bold text-center">개인 평균 (5.00)</th>
+                <th class="py-2.5 px-3 font-bold text-center">특수구조팀 평균</th>
+                <th class="py-2.5 px-3 font-bold text-center">SME 기준선(4.25) 대비 차이</th>
+                <th class="py-2.5 px-3 font-bold">영역 수준 판정</th>
+              </tr>
+            </thead>
+            <tbody id="evalDomainTableBody" class="divide-y divide-slate-200">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mandatory Evaluation Citation Box at Bottom of (가) -->
+        <div class="mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+          <div class="font-extrabold text-slate-800 flex items-center gap-1.5 mb-1">
+            <i data-lucide="book-open-check" class="w-4 h-4 text-kcgCyan"></i> [평가 판정 및 척도 출처 근거]
+          </div>
+          <ul class="list-disc pl-5 space-y-0.5">
+            <li><strong>안전문화 성숙도·전문성 이론 근거:</strong> Roughton, J., Crutchfield, N., & Waite, M. (2019). <em>Safety Culture: An Innovative Leadership Approach</em> (2nd ed.), Chapter 16 (OSHA Competent/Qualified Person 기준, SME 10,000시간 법칙, 데밍 데이터 원칙, 부족 지식 공식화, 7대 사전 질문, Koch 10,000% 규정 준수, IPO 큐레이션 4단계) & Appendix 16.1·16.2.</li>
+            <li><strong>조직 운영·자격·장비 안전도 근거:</strong> 『중앙해양특수구조단 운영규칙』(해양경찰청 훈령 제9호, 2026. 3. 12. 시행) 제6조·제7조(분장사무), 제10조(선발·압력내성), 제11조(4교대·휴게·인수인계), 제13조·제31조(잠수실적 로그북 3년 보관), 제19조~제21조(훈련·체력검정), 제24조(3년 주기 잠수설비 안전도 검사)·제29조(특수신체검사) 및 [별표 1~3], [별지 제3호·제5호 서식].</li>
+            <li><strong>수중구조 전술·잠수의학·위험관리 근거:</strong> <em>U.S. Navy Diving Manual</em> (Revision 7, Change A, 2018) Ch.2~9, Ch.11~12, Ch.14, Ch.18-7, Appendix 2C (Deliberate ORM 5단계, TCRM ABCD 모델, 낙관적 편향 통제, 2인 무결성 점검, Stop and think, 60 fsw 초과·밀폐공간 EGS/텐더 기준, WESS/HAZREPS/FAR 비처벌적 보고).</li>
+            <li><strong>법정 현장지휘·안전중지·매뉴얼 근거:</strong> 『수상에서의 수색·구조 등에 관한 법률』 시행령 제3조, 법 제16조제5항(구조대원 위험 시 중지권), 제17조제2항제6호, 제30조의12 및 『재난 및 안전관리 기본법』 제34조의5(현장조치 행동매뉴얼), 제66조의9, 제70조, 제77조의2(적극행정 면책).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 4 Core Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Chart 1: 5-Axis Radar -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 print-break">
+          <div class="mb-3">
+            <span class="text-[11px] font-bold text-kcgCyan uppercase">Chart 1 · Step ② 인식 차이 시각화</span>
+            <h4 class="text-base font-extrabold text-kcgNavy">5축 레이더 차트 (개인 vs 팀 누적 평균 vs SME 기준선 4.25)</h4>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="radarChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Tribal Knowledge vs 10,000% Compliance Gap -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 print-break flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-bold text-amber-600 uppercase">Chart 2 · 문서화 vs 현장 준수 괴리 분석</span>
+            <h4 class="text-base font-extrabold text-kcgNavy">부족 지식 공식화(영역 II) vs 10,000% 규정 준수(영역 IV) Gap 분석기</h4>
+          </div>
+          <div class="relative h-56 w-full my-2">
+            <canvas id="gapBarChartCanvas"></canvas>
+          </div>
+          <div id="gapAlertBox" class="p-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200"></div>
+        </div>
+
+        <!-- Chart 3: 10,000-Hour Career Cohort Comparison -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 print-break">
+          <div class="mb-3">
+            <span class="text-[11px] font-bold text-emerald-600 uppercase">Chart 3 · Ch.16 '1만 시간 법칙' 코호트 비교</span>
+            <h4 class="text-base font-extrabold text-kcgNavy">경력 구간별 낙관적 편향 통제(문항 13) & 아차사고 공유(문항 25)</h4>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="cohortChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 4: Squad (1~4반) & Role Distribution -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 print-break">
+          <div class="mb-3">
+            <span class="text-[11px] font-bold text-purple-600 uppercase">Chart 4 · 조직 단위 안전문화 분포</span>
+            <h4 class="text-base font-extrabold text-kcgNavy">반별(1~4반·지원) 및 수중구조 직책별 평균 점수 분포</h4>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="squadRoleChartCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- (나) 취약 문항(3점 이하) 맞춤형 개선방안 + 출처 + 예상 개선효과 카드 -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 print-break">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-200">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-amber-500 text-white">나. 취약 항목 맞춤형 개선방안 · 출처 근거 · 예상 개선효과</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-kcgNavy mt-1">3점 이하 응답 문항 자동 큐레이션 처방전</h3>
+          </div>
+          <span id="weakItemCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 shrink-0">취약 문항 0건</span>
+        </div>
+
+        <div id="weakItemsPrescriptionContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Cumulative Team DB Filtering Table -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h3 class="text-base font-extrabold text-kcgNavy flex items-center gap-2">
+            <i data-lucide="users" class="w-5 h-5 text-kcgCyan"></i> 특수구조팀 누적 진단 데이터베이스 필터링 뷰
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <select id="filterTableSquad" onchange="renderRecordsTable()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold">
+              <option value="ALL">전체 반</option>
+              <option value="1반">1반</option>
+              <option value="2반">2반</option>
+              <option value="3반">3반</option>
+              <option value="4반">4반</option>
+              <option value="상황관리·지원">상황관리·지원</option>
+            </select>
+            <select id="filterTableRole" onchange="renderRecordsTable()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold">
+              <option value="ALL">전체 직책</option>
+              <option value="잠수감독관(Diving Supervisor)">잠수감독관</option>
+              <option value="주잠수사(Diver)">주잠수사</option>
+              <option value="대기잠수사(Standby Diver)">대기잠수사</option>
+              <option value="텐더·기록수(Tender & Log Keeper)">텐더·기록수</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-y border-slate-200">
+                <th class="py-2.5 px-3">차수</th>
+                <th class="py-2.5 px-3">식별코드</th>
+                <th class="py-2.5 px-3">소속 반</th>
+                <th class="py-2.5 px-3">직책</th>
+                <th class="py-2.5 px-3">경력</th>
+                <th class="py-2.5 px-3 text-center">총점</th>
+                <th class="py-2.5 px-3 text-center">평균</th>
+                <th class="py-2.5 px-3">등급</th>
+                <th class="py-2.5 px-3 text-center">분석 보기</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: STEP ①~⑦ 안전관리 개선 순환모형 (Closed-Loop Workflow)      -->
+    <!-- =================================================================== -->
+    <section id="tab3" class="tab-panel hidden space-y-6">
+      <!-- (다) & (라) Visual Closed-Loop Cycle Diagram -->
+      <div class="bg-gradient-to-br from-kcgNavy via-slate-900 to-kcgDeep text-white rounded-2xl p-6 shadow-lg border border-slate-700">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-kcgCyan/20 text-kcgCyan border border-kcgCyan/40">
+              다 & 라. 문제 해결 및 Feedback 시각적 개선 순환모형 (7-Step Closed-Loop)
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-1">
+              수중구조 안전문화 7단계 환류(Feedback) 실행 워크플로우 엔진
+            </h2>
+            <p class="text-xs text-slate-300 mt-1">
+              안전인식 진단 → 인식 차이 확인 → 작업위험 및 원인 검토 → 안전관리 개선조치 → 이행 확인 → 피드백 → 재진단 (순차 클릭 및 실시간 검증)
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 no-print">
+            <span class="text-xs text-slate-300 font-semibold">순환 대상 대원:</span>
+            <select id="cycleRecordSelect" onchange="onChangeActiveRecord(this.value)" class="rounded-xl bg-slate-800 border border-slate-600 text-white px-3 py-2 text-xs font-bold focus:outline-none focus:border-kcgCyan">
+            </select>
+          </div>
+        </div>
+
+        <!-- Interactive 7-Node Circular/Loop Flow Visual -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5" id="cycleVisualDiagram">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="mt-3 flex items-center justify-center gap-2 text-xs text-amber-300 font-semibold">
+          <i data-lucide="corner-down-left" class="w-4 h-4"></i>
+          <span>Step ⑦ 재진단(Re-Diagnosis) 결과는 다시 Step ① 안전인식 진단 DB로 환류되어 지속적 학습조직(USN Ch.5-9)을 완성합니다.</span>
+        </div>
+      </div>
+
+      <!-- Active Step Detail Interactive Workspace -->
+      <div id="cycleStepWorkspace" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <!-- Dynamically rendered content for Step 1 ~ Step 7 -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: APPENDIX SMART TOOL (4종 스마트 큐레이션·실무 계산·점검 도구) -->
+    <!-- =================================================================== -->
+    <section id="tab4" class="tab-panel hidden space-y-6">
+      <!-- Sub-Tab Navigation -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap gap-2 no-print">
+        <button onclick="switchSmartTool('st1')" id="btn-st1" class="st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition bg-kcgNavy text-white">
+          <i data-lucide="search-code" class="w-4 h-4 text-kcgCyan"></i> [Tool 1] 검색 쿼리 빌더 & 7대 사전 질문
+        </button>
+        <button onclick="switchSmartTool('st2')" id="btn-st2" class="st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <i data-lucide="kanban" class="w-4 h-4 text-amber-500"></i> [Tool 2] IPO 안전정보 큐레이션 칸반 & RSS 허브
+        </button>
+        <button onclick="switchSmartTool('st3')" id="btn-st3" class="st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <i data-lucide="gauge" class="w-4 h-4 text-emerald-600"></i> [Tool 3] USN 작전 안전 한계·공기소모량·TCRM 계산기
+        </button>
+        <button onclick="switchSmartTool('st4')" id="btn-st4" class="st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <i data-lucide="clipboard-list" class="w-4 h-4 text-purple-600"></i> [Tool 4] 잠수설비 안전도(별표3) & 디지털 로그북(별지3)
+        </button>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- SMART TOOL 1: Query Builder & 7 Pre-Questions (App 16.1)        -->
+      <!-- =============================================================== -->
+      <div id="st1" class="st-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-kcgCyan/15 text-sky-800">Roughton Ch.16 & Appendix 16.1 표 16.1 연동</span>
+            <h3 class="text-lg font-extrabold text-kcgNavy mt-1">안전정보 고급 검색 쿼리 빌더 (위키백과 배제 원칙 적용)</h3>
+            <p class="text-xs text-slate-500">대문자 OR 연산자, 정확히 일치(" "), 공인 사이트 제한 및 미검증 위키백과 자동 배제(-inurl:wikipedia.org)</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">핵심 검색어 (일반 키워드)</label>
+              <input type="text" id="qbKeyword" value="Surface Supplied Diving" oninput="updateQueryBuilder()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">정확히 일치 구문 (" " 자동 적용)</label>
+              <input type="text" id="qbExact" value="Emergency Gas Supply" oninput="updateQueryBuilder()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">복수 검색어 결합 (대문자 OR 필수 자동 적용)</label>
+              <input type="text" id="qbOrTerms" value="Decompression, SurDO2" oninput="updateQueryBuilder()" placeholder="쉼표(,)로 구분 입력" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">특정 공인 도메인 제한 (site:)</label>
+              <select id="qbSite" onchange="updateQueryBuilder()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white">
+                <option value="">제한 없음 (전체 웹/학술)</option>
+                <option value="osha.gov" selected>site:osha.gov (미국 직업안전보건청)</option>
+                <option value="cdc.gov">site:cdc.gov (CDC / NIOSH)</option>
+                <option value="navsea.navy.mil">site:navsea.navy.mil (미 해군 인양잠수감독관실)</option>
+                <option value="law.go.kr">site:law.go.kr (대한민국 국가법령정보센터)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-5 pt-2">
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="qbPdfOnly" onchange="updateQueryBuilder()" checked class="w-4 h-4 accent-kcgNavy rounded" />
+              문서 유형 제한 (<code>filetype:pdf</code>)
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold text-red-700 cursor-pointer">
+              <input type="checkbox" id="qbExcludeWiki" onchange="updateQueryBuilder()" checked class="w-4 h-4 accent-red-600 rounded" />
+              미검증 위키백과 배제 (<code>-inurl:wikipedia.org</code>) [Ch.16 필수 원칙]
+            </label>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900 text-sky-300 font-mono text-xs sm:text-sm break-all border border-slate-700" id="qbResultBox"></div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyGeneratedQuery()" class="px-4 py-2.5 rounded-xl bg-kcgNavy hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="copy" class="w-4 h-4"></i> 쿼리 클립보드 복사
+            </button>
+            <a id="qbGoogleLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-kcgCyan hover:bg-sky-400 text-kcgNavy font-extrabold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="external-link" class="w-4 h-4"></i> Google 검색 실행
+            </a>
+            <a id="qbScholarLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i> Google Scholar 학술검색
+            </a>
+          </div>
+        </div>
+
+        <!-- 7 Pre-Questions Checklist -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800">Roughton Ch.16 (p.394) & USN Ch.6-1.3</span>
+          <h3 class="text-lg font-extrabold text-kcgNavy mt-1 mb-1">콘텐츠·전술 기획 전 7대 사전 질문 검증기</h3>
+          <p class="text-xs text-slate-500 mb-4">수중수색·구조 계획 또는 안전 교육자료 수립 전 필수 자가 검증</p>
+
+          <div class="space-y-2.5 text-xs sm:text-sm">
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input type="checkbox" class="mt-0.5 w-4 h-4 accent-kcgNavy rounded" checked />
+              <span><strong>1. 목표 정의:</strong> 달성하고자 하는 핵심 수중구조·안전 목표는 무엇인가?</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input type="checkbox" class="mt-0.5 w-4 h-4 accent-kcgNavy rounded" checked />
+              <span><strong>2. 활용 계획:</strong> 수집·검증한 위험 정보를 현장 브리핑과 매뉴얼에 어떻게 활용할 것인가?</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input type="checkbox" class="mt-0.5 w-4 h-4 accent-kcgNavy rounded" checked />
+              <span><strong>3. 기존 자산 확인:</strong> 활용 가능한 기존 공인 정보(로그북, 선체도면, 교범)는 무엇인가?</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input type="checkbox" class="mt-0.5 w-4 h-4 accent-kcgNavy rounded" />
+              <span><strong>4. 난관 예측:</strong> 현장에서 예상되는 난관·수중 장애물·기상 한계는 무엇인가?</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input type="checkbox" class="mt-0.5 w-4 h-4 accent-kcgNavy rounded" />
+              <span><strong>5. 선행 사례 분석:</strong> 국내외 타 특수구조 조직은 이 주제에 어떻게 접근했는가?</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input type="checkbox" class="mt-0.5 w-4 h-4 accent-kcgNavy rounded" />
+              <span><strong>6. 반대 논리 검토:</strong> 동료가 이의나 반대 시나리오를 제기할 가능성은 무엇인가? (낙관적 편향 통제)</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input type="checkbox" class="mt-0.5 w-4 h-4 accent-kcgNavy rounded" />
+              <span><strong>7. 동료 검토(Peer Review):</strong> 최종 실행·배포 전 누가 교차 검토(잠수감독관·SME)할 것인가?</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- SMART TOOL 2: IPO Kanban Board & Official RSS Hub (App 16.2)    -->
+      <!-- =============================================================== -->
+      <div id="st2" class="st-panel hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-200">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800">Appendix 16.2 그림 16.2 & 표 16.3 연동</span>
+              <h3 class="text-lg font-extrabold text-kcgNavy mt-1">IPO(Input-Process-Output) 안전정보 큐레이션 칸반 보드</h3>
+              <p class="text-xs text-slate-500">공인 안전 피드(OSHA, NIOSH, CDC 등) 수집 → 4단계 큐레이션 등급(논평자 해설) 가공 → 08:30~09:00 인수인계·브리핑 배포</p>
+            </div>
+          </div>
+
+          <!-- Add New Curation Card Form -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6">
+            <div class="md:col-span-3">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Input 공인 출처 (표 16.3 등)</label>
+              <select id="ipoSource" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="OSHA 지침·해석 (Directives/Interpretations)">OSHA 지침·해석 (표 16.3)</option>
+                <option value="OSHA 보도자료·QuickTakes">OSHA 보도자료·QuickTakes (표 16.3)</option>
+                <option value="NIOSH 최신 안전보건 소식">NIOSH 최신 안전보건 소식 (표 16.3)</option>
+                <option value="CDC 긴급대비 및 대응 (Emergency Preparedness)">CDC 긴급대비·대응 (표 16.3)</option>
+                <option value="USN Diving Manual / 중특단 안전모니터링">USN 교범 / 중특단 수중구조 모니터링</option>
+              </select>
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-xs font-bold text-slate-700 mb-1">큐레이션 4단계 역할 (Ch.16)</label>
+              <select id="ipoCurationStage" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="Stage 1: 단순 공유(Simple Sharing)">Stage 1: 단순 공유</option>
+                <option value="Stage 2: 직접 추천(Direct Referral)">Stage 2: 직접 추천</option>
+                <option value="Stage 3: 선별된 추천(Curated Referral)">Stage 3: 선별된 추천(핵심 발췌)</option>
+                <option value="Stage 4: 논평자(Commentator - 현장 시사점 해설)" selected>Stage 4: 논평자(특수구조팀 시사점 해설)</option>
+              </select>
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-xs font-bold text-slate-700 mb-1">핵심 안전 주제 및 논평자(SME) 현장 적용 해설</label>
+              <input type="text" id="ipoCommentary" placeholder="예: 전복선박 내부 진입 시 60fsw 이하라도 EGS 및 입구 텐더 복수 배치 필수" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div class="md:col-span-2 flex items-end">
+              <button onclick="addIpoCard()" class="w-full py-2 px-3 rounded-xl bg-kcgNavy hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-kcgCyan"></i> Input 등록
+              </button>
+            </div>
+          </div>
+
+          <!-- 3-Column Kanban Board -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="bg-slate-100 rounded-2xl p-4 border border-slate-200">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-extrabold text-xs text-slate-800 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> 1. 수집 (Input 채널)
+                </span>
+                <span id="cnt-input" class="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-slate-700">0</span>
+              </div>
+              <div id="kanban-input" class="space-y-2.5 min-h-[180px]"></div>
+            </div>
+
+            <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-extrabold text-xs text-amber-900 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 2. 검증·논평 작성 (Process)
+                </span>
+                <span id="cnt-process" class="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-amber-800">0</span>
+              </div>
+              <div id="kanban-process" class="space-y-2.5 min-h-[180px]"></div>
+            </div>
+
+            <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-extrabold text-xs text-emerald-900 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 3. 브리핑 배포 완료 (Output)
+                </span>
+                <span id="cnt-output" class="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-emerald-800">0</span>
+              </div>
+              <div id="kanban-output" class="space-y-2.5 min-h-[180px]"></div>
+            </div>
+          </div>
+
+          <!-- Standard Handover Briefing Output Generator -->
+          <div class="mt-6 p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-kcgCyan">교대근무 인수인계(08:30~09:00) 및 사전 임무 브리핑용 표준 안전공지문 (Output)</span>
+              <button onclick="copyBriefingNotice()" class="px-3 py-1 rounded-lg bg-kcgCyan text-kcgNavy font-extrabold text-xs hover:bg-sky-400 transition">공지문 원클릭 복사</button>
+            </div>
+            <pre id="ipoBriefingOutput" class="text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- SMART TOOL 3: USN Operational Limits, Air Duration & TCRM       -->
+      <!-- =============================================================== -->
+      <div id="st3" class="st-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Inputs (6 cols) -->
+          <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">USN Diving Manual Rev.7 Change A 엄격 준수</span>
+              <h3 class="text-lg font-extrabold text-kcgNavy mt-1">수중구조 작전 안전 한계 · 공기소모량 · TCRM 계산기</h3>
+              <p class="text-xs text-slate-500">1 m ≈ 3.28084 fsw | 해수 33 fsw = 1 ATA | 검증 상수 하드코딩 적용</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">잠수 기법 선택</label>
+                <select id="calcMode" onchange="runDiveCalculator()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50">
+                  <option value="SCUBA">SCUBA (공기 잠수)</option>
+                  <option value="SSDS_AIR">SSDS (표면공급식 공기 잠수)</option>
+                  <option value="SSDS_HEO2">SSDS (표면공급식 HeO₂ 혼합기체 잠수)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">예정 수심 (fsw - 해수 피트)</label>
+                <input type="number" id="calcDepthFsw" value="75" min="0" max="500" step="1" oninput="syncDepthFromFsw()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">예정 수심 (m - 미터 자동환산)</label>
+                <input type="number" id="calcDepthM" value="22.9" min="0" max="155" step="0.1" oninput="syncDepthFromM()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">예정 수중 체류시간 (분)</label>
+                <input type="number" id="calcPlannedMin" value="25" min="1" max="300" oninput="runDiveCalculator()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">조류 유속 (knots) & 수온 (°C)</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="number" id="calcCurrent" value="1.2" min="0" step="0.1" oninput="runDiveCalculator()" placeholder="조류(kt)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-bold" title="조류 유속(knots)" />
+                  <input type="number" id="calcTempC" value="12" min="-2" max="35" step="0.5" oninput="runDiveCalculator()" placeholder="수온(°C)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-bold" title="수온(°C)" />
+                </div>
+              </div>
+
+              <!-- SCUBA Air Duration Specific Inputs -->
+              <div class="sm:col-span-2 pt-2 border-t border-slate-200">
+                <div class="text-xs font-extrabold text-kcgNavy mb-2">SCUBA 실린더 조건 (USN Ch.7 가용 잠수시간 산출용)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">실린더 구성</label>
+                    <select id="calcCylType" onchange="runDiveCalculator()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold">
+                      <option value="SINGLE">단일(예비 500psi)</option>
+                      <option value="TWIN">매니폴드 트윈(250psi)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">정격 용량(cu.ft)</label>
+                    <input type="number" id="calcRatedCuft" value="80" min="30" max="240" oninput="runDiveCalculator()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">정격/충전압력(psi)</label>
+                    <input type="number" id="calcFillPsi" value="3000" min="500" max="4500" step="100" oninput="runDiveCalculator()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">호흡률 RMV(acfm)</label>
+                    <input type="number" id="calcRmv" value="1.4" min="0.5" max="3.5" step="0.1" oninput="runDiveCalculator()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2 pt-1">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-red-50 border border-red-200 cursor-pointer">
+                  <input type="checkbox" id="calcEnclosed" onchange="runDiveCalculator()" checked class="w-4 h-4 accent-red-600 rounded" />
+                  <span class="text-xs font-extrabold text-red-900">침몰선·전복선박 내부 등 밀폐공간(Enclosed Space) 진입 임무 포함</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calculation Outputs & TCRM Switches (6 cols) -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-kcgNavy text-white rounded-2xl p-6 shadow-md border border-slate-700 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <div>
+                  <div class="text-xs text-kcgCyan font-bold">USN 실시간 작전 안전성 판정</div>
+                  <h4 id="calcVerdictTitle" class="text-lg font-extrabold mt-0.5">-</h4>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs text-slate-400">절대압력 (ATA)</div>
+                  <div id="calcAtaDisplay" class="text-xl font-black text-amber-400">0.00 ATA</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                <div class="bg-slate-800/90 p-3 rounded-xl border border-slate-700">
+                  <div class="text-slate-400">기법 수심 한계</div>
+                  <div id="calcLimitText" class="font-extrabold text-white mt-1">-</div>
+                </div>
+                <div class="bg-slate-800/90 p-3 rounded-xl border border-slate-700">
+                  <div class="text-slate-400">최소 잠수팀 인원</div>
+                  <div id="calcMinTeamText" class="font-extrabold text-kcgCyan mt-1">-</div>
+                </div>
+                <div class="bg-slate-800/90 p-3 rounded-xl border border-slate-700 col-span-2 sm:col-span-1">
+                  <div class="text-slate-400">SCUBA 가용 호흡시간</div>
+                  <div id="calcAirDurationText" class="font-extrabold text-emerald-400 mt-1">-</div>
+                </div>
+              </div>
+
+              <!-- Dynamic Safety Alerts -->
+              <div id="calcAlertsContainer" class="space-y-2"></div>
+
+              <!-- Fixed Speed & SurDO2 & Chamber Support Standards -->
+              <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700 text-xs space-y-1.5 text-slate-200">
+                <div class="font-bold text-amber-300">● 필수 속도·표면감압·재압챔버 상시 기준 (USN Ch.8·9 & Ch.6)</div>
+                <div>• 하강 속도: <strong>75 fpm 이하</strong> | 상승 속도: <strong>30 fpm 준수</strong></div>
+                <div>• 표면감압(SurDO₂): 수심 40 fsw 출발 후 챔버 50 fsw 도달까지 <strong>5분 이내</strong> 엄수</div>
+                <div>• 재압챔버 지원 등급: <strong>Level I (5분 이내)</strong> / <strong>Level II (1시간 이내)</strong> / <strong>Level III (6시간 이내)</strong></div>
+              </div>
+            </div>
+
+            <!-- Field TCRM ABCD Interactive Switches -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-sm font-extrabold text-kcgNavy">현장 실행 단계 TCRM (ABCD 모델) 점검 스위치 (USN Ch.6)</h4>
+                <span id="tcrmStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">4/4 완료</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <label class="flex items-start gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                  <input type="checkbox" class="tcrm-chk mt-0.5 w-4 h-4 accent-kcgNavy rounded" onchange="updateTcrmBadge()" checked />
+                  <span><strong>A (Assess situation):</strong> 상황인식(SA 3단계) 및 과업 과부하(Task Loading) 점검</span>
+                </label>
+                <label class="flex items-start gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                  <input type="checkbox" class="tcrm-chk mt-0.5 w-4 h-4 accent-kcgNavy rounded" onchange="updateTcrmBadge()" checked />
+                  <span><strong>B (Balance resources):</strong> 인력·장비·기체·휴식 자원 균형 배분</span>
+                </label>
+                <label class="flex items-start gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                  <input type="checkbox" class="tcrm-chk mt-0.5 w-4 h-4 accent-kcgNavy rounded" onchange="updateTcrmBadge()" checked />
+                  <span><strong>C (Communicate to others):</strong> 위험 징후 및 작전 의도 명확히 전파</span>
+                </label>
+                <label class="flex items-start gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                  <input type="checkbox" class="tcrm-chk mt-0.5 w-4 h-4 accent-kcgNavy rounded" onchange="updateTcrmBadge()" checked />
+                  <span><strong>D (Do and Debrief):</strong> 안전절차 실행 및 사후 강평 통한 학습조직 환류</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- SMART TOOL 4: Equipment Safety ([별표 3]) & Dive Log ([별지 3]) -->
+      <!-- =============================================================== -->
+      <div id="st4" class="st-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- [별표 3] Equipment Safety Inspection Checklist (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-purple-100 text-purple-800">중특단 운영규칙 제24조 [별표 3] & USN Ch.4</span>
+              <h3 class="text-lg font-extrabold text-kcgNavy mt-1">잠수설비 안전도 검사(3년 주기) & 수시 정비 점검표</h3>
+            </div>
+            <span id="equipCheckBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">100%</span>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-extrabold text-kcgNavy">1. 감압챔버 (기압조절실)</div>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="eq-chk w-4 h-4 accent-kcgNavy" onchange="updateEquipCheck()" checked /> 내·외부 기계·전기 설비 안전 상태 이상 무</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="eq-chk w-4 h-4 accent-kcgNavy" onchange="updateEquipCheck()" checked /> 내장형 호흡기(BIBS) 정상 작동 상태 확인</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="eq-chk w-4 h-4 accent-kcgNavy" onchange="updateEquipCheck()" checked /> 산소·기체분석기 유효 검교정 완료 여부</label>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-extrabold text-kcgNavy">2. 표면공급식 잠수장비 (SSDS)</div>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="eq-chk w-4 h-4 accent-kcgNavy" onchange="updateEquipCheck()" checked /> 컨트롤 패널 압력계·역지밸브 작동 상태</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="eq-chk w-4 h-4 accent-kcgNavy" onchange="updateEquipCheck()" checked /> 잠수헬멧 및 비상가스공급장치(EGS) 매니폴드 연동</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="eq-chk w-4 h-4 accent-kcgNavy" onchange="updateEquipCheck()" checked /> 엄빌리컬(Umbilical) 외관 손상 및 기밀 시험 통과</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="eq-chk w-4 h-4 accent-kcgNavy" onchange="updateEquipCheck()" checked /> 공급 밸브 태그아웃 부착 (<code>"DIVER'S AIR SUPPLY - DO NOT TOUCH"</code>)</label>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-extrabold text-kcgNavy">3. 고압/저압 공기압축기 & 개인 잠수복</div>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="eq-chk w-4 h-4 accent-kcgNavy" onchange="updateEquipCheck()" checked /> 호흡공기 순도 적합 (USN Table 4-1: <strong>CO₂ 1,000 ppm 이하, CO 10 ppm 이하</strong>, 6개월 주기 샘플링)</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="eq-chk w-4 h-4 accent-kcgNavy" onchange="updateEquipCheck()" checked /> 충전 호스 <strong>이탈방지기구(Whip check)</strong> 체결 및 안전표지 부착</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="eq-chk w-4 h-4 accent-kcgNavy" onchange="updateEquipCheck()" checked /> 압축기 가동 로그 및 개인별 잠수복 관리카드([별지 제5호 서식]) 기록</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- [별지 제3호 서식] Digital Dive Log Generator (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-100 text-sky-800">중특단 운영규칙 제13조·제31조 [별지 제3호 서식] (3년 의무 보관)</span>
+            <h3 class="text-lg font-extrabold text-kcgNavy mt-1">표준 디지털 잠수 로그북 생성기 (현장업무포털 연동용)</h3>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">잠수 일자</label>
+              <input type="date" id="logDate" value="2026-11-25" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold" />
+            </div>
+            <div class="col-span-1 sm:col-span-3">
+              <label class="font-bold text-slate-700 block mb-1">사고 / 훈련명</label>
+              <input type="text" id="logTitle" value="영도 외해 침몰선박 밀폐구역 수중수색 숙달훈련" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold" />
+            </div>
+
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">잠수방법</label>
+              <select id="logMethod" onchange="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold bg-white">
+                <option value="표면공급(SSDS)" selected>표면공급</option>
+                <option value="스쿠버(SCUBA)">스쿠버</option>
+                <option value="테크니컬">테크니컬</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">사용기체</label>
+              <select id="logGas" onchange="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold bg-white">
+                <option value="Air" selected>Air</option>
+                <option value="Nitrox">Nitrox</option>
+                <option value="Trimix">Trimix</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">입수 시각</label>
+              <input type="time" id="logInTime" value="10:15" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">출수 시각</label>
+              <input type="time" id="logOutTime" value="10:48" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold" />
+            </div>
+
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">입수 전 압력(psi/bar)</label>
+              <input type="text" id="logStartPress" value="3000 psi" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">출수 후 잔압</label>
+              <input type="text" id="logEndPress" value="1150 psi" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">최대수심 / 평균수심</label>
+              <input type="text" id="logDepth" value="24m (79fsw) / 18m" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">시야·수온·물때·파고</label>
+              <input type="text" id="logEnv" value="시야 3m / 14°C / 8물 / 0.5m" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold" />
+            </div>
+
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">잠수감독관</label>
+              <input type="text" id="logSup" value="경위 김해경" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">주잠수사</label>
+              <input type="text" id="logDiver" value="경사 박특수" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">짝잠수사(텐더)</label>
+              <input type="text" id="logBuddy" value="경장 이수중" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">대기잠수사</label>
+              <input type="text" id="logStandby" value="순경 정구조" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-semibold" />
+            </div>
+
+            <div class="col-span-2 sm:col-span-4">
+              <label class="font-bold text-slate-700 block mb-1">아차사고(Near-miss) 및 장비 특이사항 (비처벌적 학습 기록: USN HAZREPS / FAR 연동)</label>
+              <input type="text" id="logHazrep" value="선미 격실 입구 폐어망 걸림 위험 식별 → 즉시 'Stop and think' 후 입구 텐더와 줄신호 소통하여 우회 완료 (EGS 압력 정상)" oninput="renderDiveLogPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-kcgCyan">[별지 제3호 서식] 3년 보관용 정형 디지털 잠수실적 요약본</span>
+              <div class="flex gap-2">
+                <button onclick="copyDiveLogText()" class="px-3 py-1 rounded-lg bg-kcgCyan text-kcgNavy font-extrabold text-xs hover:bg-sky-400 transition">포털 입력용 텍스트 복사</button>
+                <button onclick="window.print()" class="px-3 py-1 rounded-lg bg-slate-700 text-white font-bold text-xs hover:bg-slate-600 transition">로그 카드 인쇄</button>
+              </div>
+            </div>
+            <pre id="diveLogPreviewBox" class="text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8 text-center text-xs text-slate-500 no-print">
+    <div class="max-w-[1440px] mx-auto px-4">
+      중앙해양특수구조단 「안전문화 통합척도 플랫폼」 | 근거 문헌: Roughton et al. (2019) Ch.16 & App.16.1~16.2 · 중앙해양특수구조단 운영규칙(훈령 제9호, 2026.3.12.) · U.S. Navy Diving Manual Rev.7 Ch.A · 수상구조법 · 재난안전법
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- CORE APPLICATION JAVASCRIPT (ZERO-HALLUCINATION VERIFIED ENGINE)      -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. STRICT VERIFIED DATA CONSTANTS (25 QUESTIONS & PRESCRIPTIONS)
+    // =========================================================================
+    const DOMAINS = [
+      { id: 'I', name: '영역 I. 안전 전문성 및 직무 권한', short: 'I. 전문성·권한', theory: 'Ch.16 OSHA 기준·SME·멘토십' },
+      { id: 'II', name: '영역 II. 부족 지식 공식화 및 근거 중심', short: 'II. 부족지식 공식화', theory: 'Ch.16 데밍 원칙·문서화' },
+      { id: 'III', name: '영역 III. 사전 위험정보 검증 및 의사결정', short: 'III. 위험검증·결정', theory: 'Ch.16 7대 질문·교차검증' },
+      { id: 'IV', name: '영역 IV. 10,000% 규정 준수 및 위기 통제', short: 'IV. 10,000% 준수', theory: 'Ch.16 코흐 패러다임' },
+      { id: 'V', name: '영역 V. IPO 안전정보 큐레이션 및 기록 보존', short: 'V. IPO 소통·보존', theory: 'Ch.16 IPO 모델·기록 유지' }
+    ];
+
+    const QUESTIONS = [
+      // 영역 I
+      {
+        no: 1, domain: 'I',
+        text: "나는 내 직무 범위 내에서 부여된 공식적인 수중구조 역할과 부서 간 업무 경계(특수구조팀·교육훈련팀·행정지원팀 등)를 명확히 이해하고 준수한다.",
+        citation: "Ch.16 역할 경계 / 중특단 규칙 제6·7조",
+        action: "중앙해양특수구조단 운영규칙 제6조·제7조에 명시된 팀별 분장 사무와 수중구조 현장 직책(감독관·주잠수사·대기잠수사·텐더)의 권한·책임 경계표를 브리핑 보드에 상시 게시하고 역할 숙지 점검을 시행한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (안전 전문가의 조직 내 역할·경계 정의); 중특단 운영규칙 제6조, 제7조",
+        effect: "현장 출동 및 복합 수중구조 작전 시 부서 간 지휘 혼선과 역할 중복·누락을 예방하고 직무 집중도를 향상함."
+      },
+      {
+        no: 2, domain: 'I',
+        text: "나는 현장의 유해·위험요인을 사전에 식별할 수 있을 뿐만 아니라, 위험 발견 시 즉각적인 시정 조치를 취하거나 잠수 중지를 건의·실행할 권한과 책임이 있다고 인식한다.",
+        citation: "Ch.16 Competent Person / 수상구조법 제16조제5항, 제17조제2항 / USN Ch.6~8",
+        action: "잠수 전 브리핑 시 수상구조법 제16조제5항(대원 생명 중대 위험 시 구조 중지권) 및 잠수감독관의 계급 무관 현장 안전중지 권한을 공식 재확인하고, 누구든 위험 감지 시 즉시 잠수 중지를 요청하는 프로토콜을 훈련한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (OSHA Competent Person 기준); 수상구조법 제16조제5항, 제17조제2항제6호; USN Diving Manual Ch.6~8",
+        effect: "계급이나 분위기 압박으로 인한 무리한 수중 진입을 원천 차단하고, 유능한 자(Competent Person)로서의 능동적 위험 통제 역량을 확립함."
+      },
+      {
+        no: 3, domain: 'I',
+        text: "나는 학위·자격(1급 구조사 등)·체력검정·60피트 압력내성검사·정기 특수신체검사 등 객관적 자격을 유지하며, 실무 문제를 해결할 수 있는 검증된 전문가 수준을 갖추기 위해 노력한다.",
+        citation: "Ch.16 Qualified Person / 중특단 규칙 제10·21·29조 / USN Ch.18-7",
+        action: "1급 구조사 자격, 60 fsw 압력내성검사, 연 1회 정례 체력측정(육상 순환운동·해상 500m 맨몸수영) 및 특수신체검사·고압산소치료 이력을 분기별로 통합 점검하고 미비 항목에 대한 맞춤 보강훈련을 실시한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (OSHA Qualified Person 기준); 중특단 운영규칙 제10조, 제21조 및 별표 2, 제29조; 수상구조법 제30조의12; USN Ch.18-7",
+        effect: "심해·고압 수중환경에서 요구되는 생리적·체력적·법적 적격성을 100% 유지하여 구조업무 배제 사유 발생 및 잠수 질환을 예방함."
+      },
+      {
+        no: 4, domain: 'I',
+        text: "나는 잠수기술 숙달을 위해 일상 루틴을 넘어 의도적 훈련과 학습을 지속하며, 동료들이 수중구조 문제 해결을 위해 가장 먼저 찾는 핵심 전문가(Go-to person / SME)를 지향한다.",
+        citation: "Ch.16 SME & 1만 시간 법칙 / 중특단 규칙 제18·20조 / USN Foreword, Ch.12",
+        action: "단순 반복 잠수를 넘어 고난도 비상절차(EPs) 및 혼합기체·표면공급 잠수 과제를 설정한 '의도적 숙달훈련(Deliberate Practice)' 계획을 수립·이행하여 1만 시간 수준의 주제 전문가(SME) 역량을 축적한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (주제 전문가 SME 및 1만 시간의 법칙); 중특단 운영규칙 제18조, 제20조; USN Diving Manual Foreword, Ch.12",
+        effect: "비정형 고난도 해양사고 현장에서 즉각적인 기술적 해법을 제시할 수 있는 팀 내 핵심 수중구조 SME 풀(Pool)을 두텁게 형성함."
+      },
+      {
+        no: 5, domain: 'I',
+        text: "나는 후배나 동료 대원이 훈련·현장 임무 중 겪는 시행착오와 심리적 부담을 극복하고 안전문화를 내재화할 수 있도록 모범 사례와 노하우를 공유하는 멘토 역할을 수행한다.",
+        citation: "Ch.16 멘토로서의 안전전문가 / 중특단 규칙 제19조 / USN Ch.6",
+        action: "선임 SME(10년 이상)와 신임·전입 대원(5년 미만) 간 1:1 안전 멘토링을 지정하고, 단계별 준비 잠수(Work-up Dives)를 통해 심리적 스트레스 관리와 안전 절차 체화를 지원한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (멘토로서의 안전 전문가); 중특단 운영규칙 제19조; USN Diving Manual Ch.6 (Stress & Work-up Dives)",
+        effect: "신임·전입 대원의 초기 현장 적응 실패와 급성 패닉 위험을 낮추고 세대 간 단절 없는 긍정적 안전문화를 정착시킴."
+      },
+
+      // 영역 II
+      {
+        no: 6, domain: 'II',
+        text: "나는 수중구조 작전 회의나 디브리핑 시 개인의 막연한 감이나 의견이 아니라, 객관적인 잠수 데이터(수심, 잔압, 수온, 감압시간 등)와 사실에 기반한 근거로 소통한다.",
+        citation: "Ch.16 데밍 데이터 원칙 / 중특단 별지3 로그북 / USN Ch.5·9",
+        action: "작전 회의 및 사후 디브리핑 시 주관적 추측 발언을 지양하고, [별지 제3호 서식] 로그북의 실측 수치(최대·평균수심, 입·출수 잔압, 수온, 시야, 감압 정지 시간)를 화면에 띄워 데이터 기반으로 의사결정한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (데밍의 데이터 원칙: 데이터가 없으면 의견일 뿐이다); 중특단 운영규칙 별지 제3호 서식; USN Ch.5, Ch.9",
+        effect: "직관이나 경험적 착각에 의한 감압 오판 및 공기 고갈 위험을 제거하고 객관적·과학적 작전 지휘 체계를 확립함."
+      },
+      {
+        no: 7, domain: 'II',
+        text: "우리 팀에서 구전으로만 내려오는 현장 노하우나 비공식 관행(부족 지식)은 반드시 검증을 거쳐 공식 매뉴얼이나 표준 운영·비상절차서(OPs/EPs)로 문서화되어야 한다고 생각한다.",
+        citation: "Ch.16 Tribal Knowledge 극복 / 재난안전법 제34조의5 현장조치 행동매뉴얼 / USN Ch.4-2.6",
+        action: "반별로 암묵적으로 통용되는 장비 결속법·수중 수색 요령(부족 지식)을 전수 수렴하여 안전성 검증을 거친 뒤 현장조치 행동매뉴얼 및 승인된 운영·비상절차서(OPs/EPs)로 공식 개정·문서화한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (부족 지식 Tribal Knowledge의 한계 극복 및 문서화); 재난안전법 제34조의5; USN Ch.4-2.6",
+        effect: "검증되지 않은 비공식 편법 확산을 막고, 모든 교대 반(1~4반)이 동일한 고신뢰 표준 절차를 수행하도록 일관성을 확보함."
+      },
+      {
+        no: 8, domain: 'II',
+        text: "나는 내가 직접 경험하지 않았거나 정확히 알지 못하는 잠수기법(미숙달 혼합기체·특수장비 운용 등)에 대해 섣불리 단정하여 조언하거나 무리하게 현장에 적용하지 않는다.",
+        citation: "Ch.16 Rowse 투명성·윤리성 / USN Ch.6 Work-up Dives, Ch.11·12",
+        action: "미숙달 기체(Trimix/HeO₂) 또는 신규 특수장비 투입 전 반드시 공인 교범 확인과 단계별 준비 잠수(Work-up Dives)를 선행하며, 불확실한 영역은 해당 SME 및 기술위원회 자문을 구하는 윤리 준칙을 적용한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (Rowse 투명성·윤리성 원칙); USN Diving Manual Ch.6 (Work-up Dives), Ch.11, Ch.12",
+        effect: "자만심이나 부정확한 조언으로 인한 특수잠수 장비 오작동 및 치명적 수중 생리 사고를 사전 차단함."
+      },
+      {
+        no: 9, domain: 'II',
+        text: "나는 수중구조 장비 정렬 및 잠수 준비 시 기억에만 의존하지 않고, 승인된 절차서(Checklist)를 기반으로 동료와 교차 확인(2인 무결성 점검)하는 절차를 철저히 따른다.",
+        citation: "Ch.16 문서화 근거·Peer Review / USN Ch.4-2.6 Two-person integrity, Fig. 7-12, 8-13",
+        action: "기억에 의존한 단독 점검을 금지하고, USN 잠수 전 체크리스트(Fig. 7-12, 8-13)를 손에 들고 텐더·대기잠수사와 소리 내어 교차 확인하는 '2인 무결성 점검(Two-person integrity)'을 의무화한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (동료 검토 Peer Review); USN Diving Manual Ch.4-2.6 (Two-person integrity), Fig. 7-12, Fig. 8-13",
+        effect: "밸브 미개방, EGS 미연결, 웨이트·하네스 체결 불량 등 인적 휴먼에러를 입수 전 단계에서 100% 걸러냄."
+      },
+      {
+        no: 10, domain: 'II',
+        text: "나는 수중구조 기법 개선이나 안전 건의 시, 검증된 잠수 의학·물리학 원리 및 공인된 교범·규정을 명확히 인용하여 지휘부와 팀원을 설득한다.",
+        citation: "Ch.16 참고문헌·공인 출처 인용 / USN Ch.2·3 / 수상구조법 제6조",
+        action: "전술 개선안 및 장비 도입 건의서 작성 시 반드시 잠수 물리·의학 법칙(USN Ch.2·3)과 법령·훈령 조항을 출처로 명시하는 표준 보고 양식을 적용한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (참고문헌 및 학술·공인 출처 인용); USN Diving Manual Ch.2, Ch.3; 수상구조법 제6조",
+        effect: "현장 안전 건의의 전문적 설득력과 지휘부 수용성을 높이고 정책·장비 개선 의사결정의 품질을 고도화함."
+      },
+
+      // 영역 III
+      {
+        no: 11, domain: 'III',
+        text: "나는 새로운 수중수색·구조 계획이나 전술 자료를 수립하기 전에 '목표, 활용처, 잠재적 난관, 이의 제기 가능성, 최종 검토 주체' 등을 단계적으로 먼저 점검한다.",
+        citation: "Ch.16 콘텐츠 기획·연구 7대 사전 질문 / USN Ch.6-1.3 계획 수립 6단계",
+        action: "수중수색 계획 수립 시 Roughton 제16장의 '7대 사전 질문 검증기'와 미 해군 6단계 작전계획 프로세스(USN Ch.6-1.3)를 결합한 사전 기획 시트를 필수 작성한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (콘텐츠 기획·연구 7대 사전 질문); USN Diving Manual Ch.6-1.3 (Navy Planning Process 6단계)",
+        effect: "졸속 수중 투입을 방지하고 작전 목표·장애요인·검토 주체가 명확히 정렬된 체계적 구조 작전을 구현함."
+      },
+      {
+        no: 12, domain: 'III',
+        text: "나는 사고 선박 정보, 수심, 수중 장애물, 조류 등에 대해 단일 출처나 초기 신고 내용만 맹신하지 않고, 도면·소나·실측 등을 통해 현장 투입 전 반드시 교차 검증한다.",
+        citation: "Ch.16 \"Trust no one\" 원출처 검증 / USN Ch.6 Fig. 6-6, Ch.8-8.5",
+        action: "'아무도 맹신하지 마라(Trust no one)' 원출처 검증 원칙에 따라 초기 신고 수심·선박 상태만 믿지 않고 선박 일반배치도(GA), 사이드스캔 소나, 측심기 및 조류 실측을 통해 현장에서 직접 교차 확인한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 ('Trust no one' 원출처 검증 원칙); USN Diving Manual Ch.6 Fig. 6-6, Ch.8-8.5 (Verify Conditions)",
+        effect: "초기 부정확한 사고 정보로 인한 수심 한계 초과, 어망·선체 구조물 얽힘 등 예기치 못한 현장 조우 위험을 대폭 감소시킴."
+      },
+      {
+        no: 13, domain: 'III',
+        text: "나는 잠수 작전 계획 수립 시 내 판단과 다른 동료의 반대 관점이나 최악의 시나리오를 적극적으로 탐색하여, '나는 사고가 나지 않을 것'이라는 낙관적 편향을 경계한다.",
+        citation: "Ch.16 반대 관점 탐색 Beach, 2017 / USN Ch.6-4.2 Optimism Bias & Confirmation Bias",
+        action: "작전 브리핑 시 의도적으로 최악의 상황과 반대 관점을 제시하는 '레드팀(반대 논리 검토자)' 역할을 1명 지정하여 베테랑 대원의 낙관적 편향(Optimism Bias)과 확증 편향을 교차 통제한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (반대 관점 탐색 Beach, 2017); USN Diving Manual Ch.6-4.2 (Optimism Bias & Confirmation Bias)",
+        effect: "숙련 대원에게 빈번히 나타나는 방심과 위험 과소평가를 제어하고 비상 대응 플랜(Contingency Plan)의 완결성을 높임."
+      },
+      {
+        no: 14, domain: 'III',
+        text: "나는 사전 위험성 평가(ORM) 시 '감압병 발생' 같은 단순 결과와 '저수온·고심도 과중 작업' 같은 실제 위험원(Hazard)을 명확히 구분하여 통제 대책을 수립한다.",
+        citation: "Ch.16 데이터 분석·검증 / USN Ch.6-4.2.1 Deliberate ORM 5단계, Fig. 6-9",
+        action: "Deliberate ORM 5단계 양식에서 '결과(Outcome: 감압병, 익사)'와 '실제 위험원(Hazard: 저수온, 고심도 중작업, 유속 1노트 초과)'을 분리 기재하도록 훈련하여 근본 원인에 대한 공학적·절차적 통제책을 도출한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (정확한 데이터 분석 및 검증); USN Diving Manual Ch.6-4.2.1 (Deliberate ORM 5단계, Fig. 6-9)",
+        effect: "피상적인 '안전 주의' 구호 대신 수온 보온대책, 체류시간 단축, 텐딩라인 설치 등 실질적인 위험원 저감 조치가 실행됨."
+      },
+      {
+        no: 15, domain: 'III',
+        text: "나는 검증되지 않은 인터넷 자료나 비공식 출처의 정보를 수중구조 훈련 자료, 기체 혼합 계산, 안전 판단의 근거로 절대 사용하지 않는다.",
+        citation: "Ch.16 위키백과·미검증 출처 사용 금지 / USN Ch.4 ANU 승인장비·기체순도, Ch.14",
+        action: "안전정보 검색 시 미검증 위키백과 배제 연산자(-inurl:wikipedia.org)를 기본 적용하고, 기체 혼합·감압·장비 기준은 오직 USN 잠수교범, ANU 승인 기준 및 중특단 공식 매뉴얼만 사용한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 & App.16.1 (위키백과 및 미검증 출처 사용 금지); USN Diving Manual Ch.4, Ch.14",
+        effect: "오류 가능성이 있는 인터넷 비공식 계산식이나 임의 개조 장비 사용으로 인한 기체 중독·폭발·감압 사고를 원천 차단함."
+      },
+
+      // 영역 IV
+      {
+        no: 16, domain: 'IV',
+        text: "나는 수중에서 줄 얽힘(Fouling), 고립, 시야 상실 등 돌발 위기 상황에 직면했을 때 패닉에 빠져 무리하게 힘을 쓰기보다 즉시 '멈추고, 생각하고, 소통(질문)'하는 원칙을 실천한다.",
+        citation: "Ch.16 Koch \"멈추고, 생각하고, 질문하라\" / USN Ch.7-8.8.2, Ch.8-10.9, App.2C \"Stop and think\"",
+        action: "수중 어망·로프 얽힘(Fouling) 및 시야 제로(Zero-visibility) 모의 훈련 시 무리한 몸부림을 멈추고 ① 정지(Stop) → ② 상황 파악·호흡 안정(Think) → ③ 수중통신/줄신호로 감독관·짝잠수사 소통 및 대기잠수사 요청 절차를 반복 체득한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (찰스 코흐 '멈추고, 생각하고, 질문하라'); USN Diving Manual Ch.7-8.8.2, Ch.8-10.9, App.2C ('Stop and think')",
+        effect: "수중 고립 시 과호흡(CO₂ 축적)과 급격한 공기 소모·패닉 발작을 막아 생환율을 결정적으로 향상시킴."
+      },
+      {
+        no: 17, domain: 'IV',
+        text: "나는 훈련이나 실전 출동 시 모든 대원이 모든 시간 동안 안전수칙(짝잠수 유지, 하강 75fpm 이하·상승 30fpm 속도, 잔압 한계, 표면감압 5분 한계 등)을 예외 없이 준수해야 한다고 믿는다.",
+        citation: "Ch.16 10,000% 규정 준수 패러다임 / USN Ch.7~9 / 중특단 규칙 제19조",
+        action: "'100% 인원이 100% 시간 동안 준수하는 10,000% 규정 준수' 패러다임을 선언하고, 하강 75 fpm 이하·상승 30 fpm, 종료 잔압(단일 500 psi / 트윈 250 psi), SurDO₂ 5분 이내 챔버 가압 기준을 잠수 컴퓨터·감독관 타임키핑으로 엄격 통제한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (10,000% 규정 준수 패러다임); USN Diving Manual Ch.7, Ch.8, Ch.9; 중특단 운영규칙 제19조",
+        effect: "훈련이라는 이유로 안전 한계선을 타협하는 관행을 근절하고 동맥가스색전증(AGE) 및 중추신경계 감압병을 예방함."
+      },
+      {
+        no: 18, domain: 'IV',
+        text: "나는 60피트(18m) 초과 수심 잠수 또는 침몰선·전복선박 내부 등 밀폐공간 진입 시 비상가스공급장치(EGS) 착용과 입구 텐딩 다이버 배치 기준을 철저히 지킨다.",
+        citation: "Ch.16 핵심 안전기준 준수 / USN Ch.8-3.2.3, App.2C-2",
+        action: "작전 수심 60 fsw 초과 또는 선체 내부(밀폐공간) 진입 작전 시 예외 없이 독립 비상가스공급장치(EGS) 착용과 선체 진입구 텐딩 다이버 배치를 출수 허가 필수 조건(Go/No-Go Gate)으로 강제한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (위험 통제 핵심 기준 준수); USN Diving Manual Ch.8-3.2.3, Appendix 2C-2 (Enclosed Space Diving)",
+        effect: "주 공기공급 중단이나 선체 내부 엄빌리컬 끼임 발생 시에도 독립 비상호흡원을 확보하여 안전한 탈출을 보장함."
+      },
+      {
+        no: 19, domain: 'IV',
+        text: "나는 잠수장비의 사용 전·후 자체정비는 물론, 감압챔버·SSDS·공기압축기 공기순도 검사 및 충전 호스 이탈방지기구(Whip check) 체결 등 법정·규정 안전검사를 타협 없이 이행한다.",
+        citation: "Ch.16 시스템 무결성 검증 / 중특단 규칙 제24조 및 별표 3 / USN Ch.4, Ch.7-5.4",
+        action: "중특단 운영규칙 제24조 [별표 3]에 따른 3년 주기 잠수설비 안전도 검사, 6개월 주기 호흡공기 순도 샘플링(CO₂ 1,000 ppm 이하, CO 10 ppm 이하), 고압 충전 호스 Whip check 체결 및 밸브 태그아웃을 일일·정기 점검표로 실명 확인한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (데이터·시스템 무결성 검증); 중특단 운영규칙 제24조 및 [별표 3]; USN Diving Manual Ch.4 (Table 4-1), Ch.7-5.4",
+        effect: "고압 호스 파단 타격 사고, 일산화탄소 중독, 감압챔버·SSDS 설비 결함에 의한 대형 장비 안전사고를 원천 예방함."
+      },
+      {
+        no: 20, domain: 'IV',
+        text: "나는 수중 임무 중 과업 과부하(Task Loading), 수면 부족 등 피로 누적, 급성 스트레스 징후가 감지되면 무리하게 임무를 강행하지 않고 즉시 자원을 재배분하거나 교대를 요청한다.",
+        citation: "Ch.16 SMS 저하 예방 / 중특단 규칙 제11조 / USN Ch.6 TCRM ABCD, Fatigue",
+        action: "현장 TCRM ABCD 모델을 가동하여 잠수 전 수면 기준(일반 4~5시간, 혼합기체 8시간) 미달자나 수중 과업 과부하 징후 대원 발생 시 즉시 대기잠수사·예비조로 교대하고 8시간당 1시간 이상 휴게 원칙을 보장한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (안전관리시스템 SMS 훼손 예방); 중특단 운영규칙 제11조; USN Diving Manual Ch.6 (TCRM ABCD & Fatigue)",
+        effect: "피로 누적과 인지 과부하로 인한 수중 상황인식(SA) 상실 및 연쇄적인 인적 오류 발생을 조기에 차단함."
+      },
+
+      // 영역 V
+      {
+        no: 21, domain: 'V',
+        text: "나는 국내외 공인 잠수·구조 기관 및 학술 자료 등 신뢰할 수 있는 채널(Input)로부터 최신 수중구조 기법과 위험 정보를 상시 모니터링하고 수집한다.",
+        citation: "Ch.16 IPO 입력 채널 신뢰성 / 중특단 규칙 제4조, 제7조제2항 / 재난안전법 제66조의9",
+        action: "Appendix 16.2(표 16.3)의 공인 안전보건 피드(OSHA, NIOSH, CDC) 및 국내외 특수잠수 교범 개정 사항을 IPO 보드의 Input 채널로 지정하여 반별 담당자가 주기적으로 모니터링한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 & App.16.2 표 16.3 (IPO 입력 채널 신뢰성); 중특단 운영규칙 제4조, 제7조제2항; 재난안전법 제66조의9",
+        effect: "검증된 최신 수중구조 안전 기준과 신종 위험요인 정보를 조직 내부로 신속·정확하게 유입시킴."
+      },
+      {
+        no: 22, domain: 'V',
+        text: "나는 수집된 안전 정보를 단순히 링크만 전달하는 수준을 넘어, 우리 팀원들의 숙련도와 임무 특성에 맞게 핵심 통찰과 현장 적용 방안을 요약·해설하여 공유한다.",
+        citation: "Ch.16 큐레이션 4유형 - 선별추천·논평자 / 중특단 규칙 제12조제2항",
+        action: "단순 원문 링크 전달(Stage 1)을 지양하고, 중특단 수중구조 장비·환경에 미치는 시사점과 행동 요령을 3줄 이내로 직접 해설하는 'Stage 4 논평자(Commentator)' 포맷으로 가공하여 전파한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (큐레이션 4유형: 선별된 추천 및 논평자); 중특단 운영규칙 제12조제2항",
+        effect: "정보 과부하(소음)를 줄이고 모든 팀원이 핵심 안전 지식을 즉각 현장에 적용할 수 있도록 정보 수용성을 극대화함."
+      },
+      {
+        no: 23, domain: 'V',
+        text: "나는 교대근무 인수인계(08:30~09:00), 임무·잠수 브리핑, 사후 디브리핑 등 공식 소통 채널(Output)을 통해 현장의 배경 소음을 뚫고 핵심 위험 정보가 명확히 전달되도록 한다.",
+        citation: "Ch.16 IPO 출력 명확성·소음 극복 / 중특단 규칙 제11조제6항, 별표 1 / USN Ch.6-6",
+        action: "08:30~09:00 교대 인수인계 및 입수 직전 잠수 브리핑 시 표준 브리핑 카드와 복창(Read-back) 확인 절차를 사용하여 장비 이상 유무·비상절차·줄신호 등 핵심 안전 정보가 누락 없이 전달되도록 한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (IPO 출력 명확성 및 배경 소음 극복); 중특단 운영규칙 제11조제6항 및 [별표 1]; USN Diving Manual Ch.6-6",
+        effect: "교대 반 간 장비 결함 미전달이나 현장 소음 속 의사소통 오류로 인한 수중 안전사고를 예방함."
+      },
+      {
+        no: 24, domain: 'V',
+        text: "나는 인사이동이나 보직 변경이 있더라도 팀의 수중구조 안전 지식이 유실되지 않도록 잠수 로그북, 장비 정비이력, 사후강평 기록을 포털 및 클라우드 체계에 누락 없이 기록·보존한다.",
+        citation: "Ch.16 인력 이동 시 기록 유실 방지·클라우드 협업 / 중특단 규칙 제13·31조 3년 보관 / 재난안전법 제70조",
+        action: "모든 훈련·출동 잠수 종료 직후 현장업무포털시스템 및 [별지 제3호 서식] 디지털 로그북, [별지 제5호] 잠수복 관리카드, 사후강평 자료를 누락 없이 등록하여 3년 의무 보관 체계를 엄수한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (인력 이동 시 기록 유실 방지 및 클라우드 보존); 중특단 운영규칙 제13조, 제31조(3년 보관); 재난안전법 제70조",
+        effect: "정기 인사이동 이후에도 중특단의 고난도 수중구조 경험 자산과 장비 이력이 영속적으로 보존·전수됨."
+      },
+      {
+        no: 25, domain: 'V',
+        text: "나는 현장에서 발생한 아차사고(Near-miss)나 장비 결함을 비처벌적 학습 자산으로 투명하게 보고·공유하며, 개인 소셜 미디어 활동 시 조직의 위상과 보안·안전문화를 훼손하지 않는다.",
+        citation: "Ch.16 건설적 피드백 수용·SNS 리스크 관리 / USN Ch.5-9 Learning Organization, WESS, HAZREPS, FAR",
+        action: "USN 학습조직(Learning Organization) 원칙에 따라 수중 아차사고(HAZREPS)와 장비 결함(FAR) 보고자에 대한 비처벌 원칙을 명문화하여 공유를 활성화하고, 현장 사진·작전 정보의 무단 개인 SNS 게시 금지 윤리 교육을 시행한다.",
+        actionSource: "Roughton et al. (2019) Ch.16 (건설적 피드백 수용 및 소셜 미디어 리스크 관리); USN Diving Manual Ch.5-9 (Learning Organization, WESS, HAZREPS, FAR)",
+        effect: "처벌 두려움에 의한 아차사고 은폐를 해소하여 중대 잠수사고의 전조 증상을 조기 제거하고 조직 보안·신뢰도를 수호함."
+      }
+    ];
+
+    const CYCLE_STEPS_META = [
+      { step: 1, title: '안전인식 진단', eng: 'Diagnosis', icon: 'clipboard-check' },
+      { step: 2, title: '인식 차이 확인', eng: 'Gap Check', icon: 'git-compare' },
+      { step: 3, title: '작업위험·원인 검토', eng: 'Hazard & Cause', icon: 'search-check' },
+      { step: 4, title: '안전관리 개선조치', eng: 'Improvement Action', icon: 'shield-plus' },
+      { step: 5, title: '이행 확인', eng: 'Verification', icon: 'check-square' },
+      { step: 6, title: '피드백', eng: 'Feedback & Debrief', icon: 'message-square-share' },
+      { step: 7, title: '재진단', eng: 'Re-Diagnosis', icon: 'refresh-ccw-dot' }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE KEYS
+    // =========================================================================
+    const STORAGE_KEY_RECORDS = 'KCG_SRT_SAFETY_RECORDS_V1';
+    const STORAGE_KEY_IPO = 'KCG_SRT_IPO_CARDS_V1';
+    const STORAGE_KEY_CUSTOM_MODULES = 'KCG_SRT_CUSTOM_MODULES_V1';
+    const STORAGE_KEY_CYCLE_LOGS = 'KCG_SRT_CYCLE_STATE_V1';
+
+    let recordsDB = [];
+    let currentSurveyAnswers = {}; // { 1: 4, 2: 5, ... }
+    let activeSurveyDomainFilter = 'ALL';
+    let activeRecordId = null;
+    let activeCycleStep = 1;
+    let ipoCards = [];
+    let customScaleModules = [];
+    let cycleWorkState = {};
+
+    // Chart.js instances
+    let radarChartInstance = null;
+    let gapBarChartInstance = null;
+    let cohortChartInstance = null;
+    let squadRoleChartInstance = null;
+    let reDiagSimChartInstance = null;
+
+    // =========================================================================
+    // 3. DEMO DATASET GENERATOR (12 REALISTIC RECORDS INCL. PRE/POST PAIR)
+    // =========================================================================
+    function getDefaultDemoRecords() {
+      return [
+        // Pre-Test & Post Re-Diagnosis Pair for KCG-SRT-01 (Shows full closed-loop effect!)
+        {
+          id: 'REC-DEMO-01-PRE',
+          timestamp: '2026-10-12 09:10',
+          phase: '1차 초기진단(Pre-Test)',
+          code: 'KCG-SRT-01',
+          squad: '1반',
+          role: '주잠수사(Diver)',
+          career: '5년 이상 ~ 10년 미만',
+          answers: [4,3,4,3,3, 3,2,4,2,3, 3,3,2,3,4, 3,3,3,3,2, 3,2,3,3,2] // Total: 73 (Level 2 주의)
+        },
+        {
+          id: 'REC-DEMO-01-POST',
+          timestamp: '2026-11-24 14:20',
+          phase: '2차 재진단(Re-Diagnosis)',
+          code: 'KCG-SRT-01',
+          squad: '1반',
+          role: '주잠수사(Diver)',
+          career: '5년 이상 ~ 10년 미만',
+          answers: [5,4,5,4,4, 4,4,5,5,4, 4,5,4,4,5, 5,5,5,4,4, 4,4,5,4,4] // Total: 110 (Level 4 탁월)
+        },
+        {
+          id: 'REC-DEMO-02',
+          timestamp: '2026-11-18 08:50',
+          phase: '1차 초기진단(Pre-Test)',
+          code: 'KCG-SRT-02',
+          squad: '1반',
+          role: '잠수감독관(Diving Supervisor)',
+          career: '15년 이상',
+          answers: [5,5,5,5,5, 5,5,5,5,4, 5,5,4,5,5, 5,5,5,5,4, 5,4,5,5,5] // Total: 121
+        },
+        {
+          id: 'REC-DEMO-03',
+          timestamp: '2026-11-18 09:15',
+          phase: '1차 초기진단(Pre-Test)',
+          code: 'KCG-SRT-03',
+          squad: '1반',
+          role: '텐더·기록수(Tender & Log Keeper)',
+          career: '5년 미만',
+          answers: [4,3,4,3,3, 4,3,4,4,3, 3,4,4,3,4, 4,4,4,4,3, 3,3,4,4,4] // Total: 90
+        },
+        {
+          id: 'REC-DEMO-04',
+          timestamp: '2026-11-19 09:05',
+          phase: '1차 초기진단(Pre-Test)',
+          code: 'KCG-SRT-04',
+          squad: '2반',
+          role: '잠수감독관(Diving Supervisor)',
+          career: '10년 이상 ~ 15년 미만',
+          answers: [5,5,5,4,5, 4,4,5,5,4, 4,5,4,5,5, 5,5,5,5,4, 4,4,5,4,4] // Total: 114
+        },
+        {
+          id: 'REC-DEMO-05',
+          timestamp: '2026-11-19 09:30',
+          phase: '1차 초기진단(Pre-Test)',
+          code: 'KCG-SRT-05',
+          squad: '2반',
+          role: '주잠수사(Diver)',
+          career: '10년 이상 ~ 15년 미만',
+          answers: [4,4,4,4,4, 3,2,4,3,3, 4,4,2,3,4, 4,5,5,4,3, 4,3,4,3,3] // Total: 90 (Has Tribal vs Compliance Gap & Optimism Bias=2)
+        },
+        {
+          id: 'REC-DEMO-06',
+          timestamp: '2026-11-20 08:55',
+          phase: '1차 초기진단(Pre-Test)',
+          code: 'KCG-SRT-06',
+          squad: '2반',
+          role: '대기잠수사(Standby Diver)',
+          career: '5년 미만',
+          answers: [3,3,4,3,2, 3,3,4,4,3, 3,3,4,3,4, 3,4,4,4,3, 3,2,3,3,3] // Total: 81
+        },
+        {
+          id: 'REC-DEMO-07',
+          timestamp: '2026-11-21 09:00',
+          phase: '1차 초기진단(Pre-Test)',
+          code: 'KCG-SRT-07',
+          squad: '3반',
+          role: '잠수감독관(Diving Supervisor)',
+          career: '15년 이상',
+          answers: [5,5,5,5,5, 5,4,5,5,5, 5,5,3,5,5, 5,5,5,5,5, 5,5,5,5,4] // Total: 119
+        },
+        {
+          id: 'REC-DEMO-08',
+          timestamp: '2026-11-21 09:25',
+          phase: '1차 초기진단(Pre-Test)',
+          code: 'KCG-SRT-08',
+          squad: '3반',
+          role: '주잠수사(Diver)',
+          career: '5년 이상 ~ 10년 미만',
+          answers: [4,4,5,4,4, 4,4,4,5,4, 4,4,4,4,5, 5,5,5,4,4, 4,4,4,4,4] // Total: 106
+        },
+        {
+          id: 'REC-DEMO-09',
+          timestamp: '2026-11-22 09:10',
+          phase: '1차 초기진단(Pre-Test)',
+          code: 'KCG-SRT-09',
+          squad: '4반',
+          role: '주잠수사(Diver)',
+          career: '5년 미만',
+          answers: [3,2,3,3,2, 3,2,3,3,2, 2,3,3,2,3, 3,3,3,3,2, 3,2,3,3,2] // Total: 66 (Level 1 취약)
+        },
+        {
+          id: 'REC-DEMO-10',
+          timestamp: '2026-11-22 09:40',
+          phase: '1차 초기진단(Pre-Test)',
+          code: 'KCG-SRT-10',
+          squad: '4반',
+          role: '대기잠수사(Standby Diver)',
+          career: '5년 이상 ~ 10년 미만',
+          answers: [4,4,4,4,3, 4,3,4,4,4, 4,4,4,4,4, 4,4,5,4,4, 4,3,4,4,4] // Total: 98
+        },
+        {
+          id: 'REC-DEMO-11',
+          timestamp: '2026-11-23 10:00',
+          phase: '1차 초기진단(Pre-Test)',
+          code: 'KCG-SRT-11',
+          squad: '상황관리·지원',
+          role: '텐더·기록수(Tender & Log Keeper)',
+          career: '10년 이상 ~ 15년 미만',
+          answers: [5,4,4,4,4, 5,5,4,4,5, 4,4,4,4,5, 4,4,4,5,4, 5,5,5,5,5] // Total: 111
+        }
+      ];
+    }
+
+    function getDefaultIpoCards() {
+      return [
+        {
+          id: 'IPO-1',
+          status: 'output',
+          source: 'USN Diving Manual / 중특단 안전모니터링',
+          stage: 'Stage 4: 논평자(Commentator - 현장 시사점 해설)',
+          commentary: '수심 60 fsw(18m) 초과 또는 침몰선·전복선박 밀폐공간 진입 시 비상가스공급장치(EGS) 착용 및 진입구 텐딩 다이버 배치 절대 엄수 (USN Ch.8-3.2.3 & App.2C).'
+        },
+        {
+          id: 'IPO-2',
+          status: 'output',
+          source: 'OSHA 지침·해석 (Directives/Interpretations)',
+          stage: 'Stage 4: 논평자(Commentator - 현장 시사점 해설)',
+          commentary: '고압 공기압축기 충전 작업 전 호스 이탈방지기구(Whip check) 체결 상태 및 호흡공기 순도(CO₂ 1,000ppm 이하, CO 10ppm 이하) 2인 무결성 교차점검 시행 (중특단 별표 3).'
+        },
+        {
+          id: 'IPO-3',
+          status: 'process',
+          source: 'NIOSH 최신 안전보건 소식',
+          stage: 'Stage 3: 선별된 추천(Curated Referral)',
+          commentary: '동절기 저수온(37°F / 2.8°C 이하) 수중수색 대비 레귤레이터 동결 방지 이중 1단 호흡기 구성 및 잠수사 보온·피로 교대 주기 단축 검토 (USN Ch.11).'
+        },
+        {
+          id: 'IPO-4',
+          status: 'input',
+          source: 'CDC 긴급대비 및 대응 (Emergency Preparedness)',
+          stage: 'Stage 2: 직접 추천(Direct Referral)',
+          commentary: '장기 대규모 해양재난 현장 파견 시 구조대원 수면시간(일반 4~5시간, 혼합기체 8시간 이상) 및 8시간당 1시간 휴게 보장 모니터링 지침.'
+        }
+      ];
+    }
+
+    // =========================================================================
+    // 4. UI HELPERS (TOAST & MODAL)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-kcgNavy text-white border-kcgCyan',
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-400',
+        warn: 'bg-amber-900 text-amber-50 border-amber-400',
+        error: 'bg-red-900 text-red-50 border-red-400'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-bold">✕</button>`;
+      container.appendChild(el);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 4200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const okBtn = document.getElementById('confirmOkBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function copyTextSafe(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '클립보드에 복사되었습니다.', 'success');
+      } catch (err) {
+        showToast('복사에 실패했습니다.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 5. SCORE & MATURITY LEVEL CALCULATION UTILITIES
+    // =========================================================================
+    function computeRecordStats(rec) {
+      const ans = rec.answers || [];
+      const total = ans.reduce((acc, v) => acc + (Number(v) || 0), 0);
+      const avg = ans.length ? total / ans.length : 0;
+
+      const domainScores = {
+        I: ans.slice(0, 5).reduce((a, b) => a + b, 0),
+        II: ans.slice(5, 10).reduce((a, b) => a + b, 0),
+        III: ans.slice(10, 15).reduce((a, b) => a + b, 0),
+        IV: ans.slice(15, 20).reduce((a, b) => a + b, 0),
+        V: ans.slice(20, 25).reduce((a, b) => a + b, 0)
+      };
+      const domainAvgs = {
+        I: domainScores.I / 5,
+        II: domainScores.II / 5,
+        III: domainScores.III / 5,
+        IV: domainScores.IV / 5,
+        V: domainScores.V / 5
+      };
+
+      let level = 1;
+      let gradeLabel = 'Level 1 (취약 / 미성숙)';
+      let gradeBadgeClass = 'bg-red-100 text-red-800 border border-red-300';
+      let summary = '경험적 감·의견 의존 및 안전관리시스템(SMS) 저하 위험 단계입니다. 고위험·심해 잠수 투입 전 준비 잠수(Work-up Dives) 및 안전교육 선행 의무화, 선임 SME 1:1 매칭 및 잠수감독관 밀착 점검이 요구됩니다.';
+
+      if (total >= 106) {
+        level = 4;
+        gradeLabel = 'Level 4 (탁월 / SME & Commentator)';
+        gradeBadgeClass = 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+        summary = '데이터 기반 교차 검증, 10,000% 규정 준수, 부족 지식 공식화 및 멘토링이 내재화된 주제 전문가(SME) 및 논평자(Commentator) 단계입니다. 팀 내 안전 멘토 및 잠수감독관 핵심 풀 활용과 표준절차서(OPs/EPs) 개정 주도 역할 부여가 적합합니다.';
+      } else if (total >= 88) {
+        level = 3;
+        gradeLabel = 'Level 3 (양호 / Qualified & Curated)';
+        gradeBadgeClass = 'bg-sky-100 text-sky-800 border border-sky-300';
+        summary = '수중구조 안전규정과 ORM 절차를 숙지한 자격을 갖춘 전문가(Qualified Person) 및 선별 추천 단계입니다. 일부 취약 영역(예: 부족 지식 공식 문서화, 비처벌적 아차사고 공유)에 대한 타깃 보수훈련 및 디브리핑 데이터 피드백 강화가 권장됩니다.';
+      } else if (total >= 69) {
+        level = 2;
+        gradeLabel = 'Level 2 (주의 / Competent & Direct)';
+        gradeBadgeClass = 'bg-amber-100 text-amber-800 border border-amber-300';
+        summary = '기본 직무 수행(Competent Person)은 가능하나 비공식 관행 의존도나 과업 과부하 시 절차 생략 위험이 존재하는 주의 단계입니다. 낙관적 편향(Optimism Bias) 교정, TCRM(ABCD 모델) 집중 교육 및 2인 무결성 점검(Two-person integrity) 의무 확인 강화가 필요합니다.';
+      }
+
+      const weakItems = [];
+      ans.forEach((score, idx) => {
+        if (score <= 3) {
+          weakItems.push({ ...QUESTIONS[idx], score });
+        }
+      });
+
+      return { total, avg, domainScores, domainAvgs, level, gradeLabel, gradeBadgeClass, summary, weakItems };
+    }
+
+    function computeTeamAverages() {
+      if (!recordsDB.length) {
+        return { overallAvg: 0, domainAvgs: { I: 0, II: 0, III: 0, IV: 0, V: 0 } };
+      }
+      const sums = { I: 0, II: 0, III: 0, IV: 0, V: 0 };
+      let totalAvgSum = 0;
+      recordsDB.forEach(r => {
+        const st = computeRecordStats(r);
+        totalAvgSum += st.avg;
+        ['I', 'II', 'III', 'IV', 'V'].forEach(k => { sums[k] += st.domainAvgs[k]; });
+      });
+      const n = recordsDB.length;
+      return {
+        overallAvg: totalAvgSum / n,
+        domainAvgs: {
+          I: sums.I / n,
+          II: sums.II / n,
+          III: sums.III / n,
+          IV: sums.IV / n,
+          V: sums.V / n
+        }
+      };
+    }
+
+    // =========================================================================
+    // 6. GLOBAL NAVIGATION & 7-STEP CLOSED-LOOP STEPPER BAR
+    // =========================================================================
+    let currentMainTab = 'tab0';
+
+    function switchMainTab(tabId) {
+      currentMainTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.className = 'main-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 text-slate-300 hover:bg-slate-800 hover:text-white';
+      });
+      const activeBtn = document.getElementById('btn-' + tabId);
+      if (activeBtn) {
+        activeBtn.className = 'main-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-kcgSlate text-kcgNavy shadow-sm';
+      }
+
+      if (tabId === 'tab2') {
+        renderAnalyticsDashboard();
+      } else if (tabId === 'tab3') {
+        renderCycleWorkflow();
+      }
+      renderGlobalStepperBar();
+      lucide.createIcons();
+    }
+
+    function goToCycleStep(stepNum) {
+      activeCycleStep = stepNum;
+      if (stepNum === 1) {
+        switchMainTab('tab1');
+        return;
+      }
+      if (stepNum === 2 && currentMainTab !== 'tab3') {
+        switchMainTab('tab2');
+        return;
+      }
+      switchMainTab('tab3');
+    }
+
+    function renderGlobalStepperBar() {
+      const bar = document.getElementById('globalStepperBar');
+      if (!bar) return;
+
+      bar.innerHTML = CYCLE_STEPS_META.map((s, idx) => {
+        const isCurrent = (currentMainTab === 'tab1' && s.step === 1) ||
+                          (currentMainTab === 'tab2' && s.step === 2) ||
+                          (currentMainTab === 'tab3' && activeCycleStep === s.step);
+        const btnCls = isCurrent
+          ? 'bg-kcgCyan text-kcgNavy font-extrabold border-kcgCyan shadow-xs'
+          : 'bg-slate-800/90 text-slate-200 hover:bg-slate-700 border-slate-700 font-semibold';
+        const arrow = idx < CYCLE_STEPS_META.length - 1
+          ? `<span class="text-slate-500 font-bold px-0.5">→</span>`
+          : '';
+
+        return `
+          <button onclick="openSpecificCycleStep(${s.step})" class="px-2.5 py-1 rounded-lg border text-[11px] transition flex items-center gap-1 ${btnCls}">
+            <span>${['①','②','③','④','⑤','⑥','⑦'][idx]} ${s.title}</span>
+          </button>
+          ${arrow}
+        `;
+      }).join('');
+    }
+
+    function openSpecificCycleStep(stepNum) {
+      activeCycleStep = stepNum;
+      if (stepNum === 1) {
+        switchMainTab('tab1');
+      } else if (stepNum === 2) {
+        switchMainTab('tab2');
+      } else {
+        switchMainTab('tab3');
+      }
+    }
+
+    // =========================================================================
+    // 7. TAB 0: HUB & CUSTOM SCALE IMPORTER
+    // =========================================================================
+    function updateHubMetrics() {
+      document.getElementById('hubTotalRecords').textContent = recordsDB.length;
+      const team = computeTeamAverages();
+      document.getElementById('hubTeamAvg').textContent = team.overallAvg.toFixed(2);
+      updateReadinessStatus();
+      renderCustomModulesList();
+    }
+
+    function updateReadinessStatus() {
+      const chks = document.querySelectorAll('.readiness-chk');
+      const checked = Array.from(chks).filter(c => c.checked).length;
+      const pct = Math.round((checked / chks.length) * 100);
+      const badge = document.getElementById('readinessBadge');
+      badge.textContent = `대비태세 충족률 ${pct}% (${checked}/${chks.length})`;
+      badge.className = pct === 100
+        ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300'
+        : 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
+    }
+
+    function downloadScaleSchemaTemplate() {
+      const schemaExample = {
+        moduleTitle: "중특단 특수구조팀 확장 안전척도 모듈 (표준 스키마 템플릿)",
+        legalReference: "중앙해양특수구조단 운영규칙 제7조제2항 관련 분장 사무 / 검증 문헌 명시",
+        version: "1.0",
+        items: [
+          {
+            no: 1,
+            domain: "영역명 입력",
+            question: "검증된 공식 문헌 기반 진단 문항 입력 (임의 창작 금지)",
+            sourceCitation: "정확한 법령 조항 또는 교범 챕터 명시"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(schemaExample, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kcg_custom_scale_schema_template.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('표준 척도 JSON 스키마 템플릿을 다운로드했습니다.', 'info');
+    }
+
+    function uploadCustomScaleModule(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.moduleTitle || !Array.isArray(parsed.items)) {
+            showToast('유효한 척도 스키마(moduleTitle, items 배열) 형식이 아닙니다.', 'error');
+            return;
+          }
+          customScaleModules.push({
+            title: parsed.moduleTitle,
+            ref: parsed.legalReference || '출처 명시됨',
+            count: parsed.items.length,
+            uploadedAt: new Date().toLocaleDateString('ko-KR')
+          });
+          localStorage.setItem(STORAGE_KEY_CUSTOM_MODULES, JSON.stringify(customScaleModules));
+          renderCustomModulesList();
+          showToast(`확장 척도 모듈 [${parsed.moduleTitle}] 등록 완료 (${parsed.items.length}문항)`, 'success');
+        } catch (err) {
+          showToast('JSON 파싱 오류가 발생했습니다.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function renderCustomModulesList() {
+      const badge = document.getElementById('customModuleCountBadge');
+      const listEl = document.getElementById('customModulesList');
+      badge.textContent = `등록된 확장 모듈: ${customScaleModules.length}개`;
+      if (!customScaleModules.length) {
+        listEl.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      listEl.classList.remove('hidden');
+      listEl.innerHTML = customScaleModules.map((m, i) => `
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-xs">
+          <div>
+            <span class="font-bold text-kcgNavy">${m.title}</span>
+            <span class="text-slate-500 ml-1">(${m.count}문항 · ${m.ref})</span>
+          </div>
+          <button onclick="removeCustomModule(${i})" class="text-red-500 hover:text-red-700 font-bold px-2">삭제</button>
+        </div>
+      `).join('');
+    }
+
+    function removeCustomModule(idx) {
+      customScaleModules.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEY_CUSTOM_MODULES, JSON.stringify(customScaleModules));
+      renderCustomModulesList();
+    }
+
+    // =========================================================================
+    // 8. TAB 1: 25-ITEM INTERACTIVE SURVEY ENGINE
+    // =========================================================================
+    function renderSurveyQuestions() {
+      const container = document.getElementById('surveyQuestionsContainer');
+      const likertLabels = [
+        { val: 1, label: '① 전혀 그렇지 않다 (1점)' },
+        { val: 2, label: '② 그렇지 않다 (2점)' },
+        { val: 3, label: '③ 보통이다 (3점)' },
+        { val: 4, label: '④ 그렇다 (4점)' },
+        { val: 5, label: '⑤ 매우 그렇다 (5점)' }
+      ];
+
+      let html = '';
+      DOMAINS.forEach(dom => {
+        if (activeSurveyDomainFilter !== 'ALL' && activeSurveyDomainFilter !== dom.id) return;
+        const domQuestions = QUESTIONS.filter(q => q.domain === dom.id);
+
+        html += `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-kcgCyan text-kcgNavy text-xs font-black">${dom.id}</span>
+                ${dom.name}
+              </h3>
+              <span class="text-xs text-sky-300 font-semibold">${dom.theory}</span>
+            </div>
+            <div class="divide-y divide-slate-200">
+              ${domQuestions.map(q => {
+                const selectedVal = currentSurveyAnswers[q.no] || 0;
+                return `
+                  <div id="q-card-${q.no}" class="p-5 transition hover:bg-slate-50/80">
+                    <div class="flex flex-col gap-2 mb-3">
+                      <div class="flex items-start gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-kcgNavy text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">Q${q.no}</span>
+                        <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${q.text}</p>
+                      </div>
+                      <div class="pl-9">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                          근거: ${q.citation}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="pl-0 sm:pl-9 grid grid-cols-1 sm:grid-cols-5 gap-2">
+                      ${likertLabels.map(lk => {
+                        const isSel = selectedVal === lk.val;
+                        return `
+                          <button type="button" onclick="selectAnswer(${q.no}, ${lk.val})"
+                            class="py-2.5 px-3 rounded-xl border text-xs font-bold transition text-center ${isSel ? 'likert-btn-selected' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                            ${lk.label}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      updateSurveyProgress();
+    }
+
+    function selectAnswer(qNo, val) {
+      currentSurveyAnswers[qNo] = val;
+      const card = document.getElementById(`q-card-${qNo}`);
+      if (card) card.classList.remove('ring-2', 'ring-red-500', 'bg-red-50/40');
+      renderSurveyQuestions();
+    }
+
+    function updateSurveyProgress() {
+      const count = Object.keys(currentSurveyAnswers).length;
+      const pct = Math.round((count / 25) * 100);
+      document.getElementById('answeredCount').textContent = count;
+      document.getElementById('progressPercentText').textContent = `${pct}%`;
+      document.getElementById('surveyProgressBar').style.width = `${pct}%`;
+    }
+
+    function filterSurveyDomain(domId) {
+      activeSurveyDomainFilter = domId;
+      document.querySelectorAll('.domain-filter-btn').forEach(btn => {
+        if (btn.dataset.dom === domId) {
+          btn.className = 'domain-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-kcgNavy text-white';
+        } else {
+          btn.className = 'domain-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      renderSurveyQuestions();
+    }
+
+    function highlightUnanswered() {
+      if (activeSurveyDomainFilter !== 'ALL') {
+        filterSurveyDomain('ALL');
+      }
+      let firstMissing = null;
+      for (let i = 1; i <= 25; i++) {
+        const card = document.getElementById(`q-card-${i}`);
+        if (!currentSurveyAnswers[i]) {
+          if (!firstMissing) firstMissing = card;
+          if (card) card.classList.add('ring-2', 'ring-red-500', 'bg-red-50/40');
+        }
+      }
+      if (firstMissing) {
+        firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('미응답 문항이 붉은 테두리로 표시되었습니다.', 'warn');
+      } else {
+        showToast('25개 전체 문항에 모두 응답하셨습니다!', 'success');
+      }
+    }
+
+    function fillSampleSurveyResponses(mode) {
+      const sampleHigh = [5,4,5,4,4, 4,4,5,5,4, 4,5,4,4,5, 5,5,5,4,4, 4,4,5,4,4];
+      const sampleGap  = [4,3,4,3,3, 3,2,4,2,3, 3,3,2,2,4, 3,4,3,3,2, 3,2,3,3,2];
+      const arr = mode === 'high' ? sampleHigh : sampleGap;
+      arr.forEach((v, idx) => { currentSurveyAnswers[idx + 1] = v; });
+      renderSurveyQuestions();
+      showToast(mode === 'high' ? '양호/탁월 샘플 응답이 자동 입력되었습니다.' : '취약·개선필요 샘플 응답이 자동 입력되었습니다.', 'info');
+    }
+
+    function checkPreTestMatch() {
+      const phase = document.getElementById('metaPhase').value;
+      const code = document.getElementById('metaCode').value.trim();
+      const banner = document.getElementById('reDiagMatchBanner');
+      const textEl = document.getElementById('reDiagMatchText');
+
+      if (phase.includes('2차') && code) {
+        const preMatch = recordsDB.find(r => r.code.toLowerCase() === code.toLowerCase() && r.phase.includes('1차'));
+        banner.classList.remove('hidden');
+        if (preMatch) {
+          const st = computeRecordStats(preMatch);
+          textEl.textContent = `[연동 확인] 식별코드 '${preMatch.code}'의 1차 초기진단 기록(${st.total}점 / 평균 ${st.avg.toFixed(2)})이 존재합니다! 제출 시 Step ⑦ 전·후 비교 차트에 자동 반영됩니다.`;
+          // Auto-align metadata
+          document.getElementById('metaSquad').value = preMatch.squad;
+          document.getElementById('metaRole').value = preMatch.role;
+          document.getElementById('metaCareer').value = preMatch.career;
+        } else {
+          textEl.textContent = `[안내] 식별코드 '${code}'의 1차 초기진단 기록이 아직 없습니다. 그래도 2차 재진단 기록으로 정상 저장됩니다.`;
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function submitSurveyDiagnosis() {
+      const count = Object.keys(currentSurveyAnswers).length;
+      if (count < 25) {
+        highlightUnanswered();
+        showToast(`아직 응답하지 않은 문항이 ${25 - count}개 있습니다. 모든 문항에 응답해 주세요.`, 'error');
+        return;
+      }
+
+      const code = document.getElementById('metaCode').value.trim() || `KCG-SRT-${recordsDB.length + 1}`;
+      const phase = document.getElementById('metaPhase').value;
+      const squad = document.getElementById('metaSquad').value;
+      const role = document.getElementById('metaRole').value;
+      const career = document.getElementById('metaCareer').value;
+
+      const answersArr = [];
+      for (let i = 1; i <= 25; i++) answersArr.push(currentSurveyAnswers[i]);
+
+      const now = new Date();
+      const ts = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+      const newRec = {
+        id: 'REC-' + Date.now(),
+        timestamp: ts,
+        phase,
+        code,
+        squad,
+        role,
+        career,
+        answers: answersArr
+      };
+
+      recordsDB.unshift(newRec);
+      saveRecordsToStorage();
+      activeRecordId = newRec.id;
+      updateHubMetrics();
+
+      showToast(`[${code}] ${phase} 결과가 저장되었습니다. Step ② 인식 차이 및 통합 평가 화면으로 이동합니다.`, 'success');
+      switchMainTab('tab2');
+    }
+
+    // =========================================================================
+    // 9. TAB 2: ANALYTICS DASHBOARD, EVALUATION WITH SOURCES & PRESCRIPTIONS
+    // =========================================================================
+    function populateRecordSelectors() {
+      const sel1 = document.getElementById('activeRecordSelect');
+      const sel2 = document.getElementById('cycleRecordSelect');
+      if (!recordsDB.length) {
+        sel1.innerHTML = '<option value="">데이터 없음</option>';
+        sel2.innerHTML = '<option value="">데이터 없음</option>';
+        return;
+      }
+      if (!activeRecordId || !recordsDB.find(r => r.id === activeRecordId)) {
+        activeRecordId = recordsDB[0].id;
+      }
+      const opts = recordsDB.map(r => {
+        const st = computeRecordStats(r);
+        const phaseShort = r.phase.includes('2차') ? '[2차 재진단]' : '[1차 진단]';
+        return `<option value="${r.id}" ${r.id === activeRecordId ? 'selected' : ''}>${phaseShort} ${r.code} (${r.squad} · ${r.role.split('(')[0]} · ${st.total}점)</option>`;
+      }).join('');
+      sel1.innerHTML = opts;
+      sel2.innerHTML = opts;
+    }
+
+    function onChangeActiveRecord(recId) {
+      activeRecordId = recId;
+      populateRecordSelectors();
+      if (currentMainTab === 'tab2') renderAnalyticsDashboard();
+      if (currentMainTab === 'tab3') renderCycleWorkflow();
+    }
+
+    function renderAnalyticsDashboard() {
+      populateRecordSelectors();
+      const rec = recordsDB.find(r => r.id === activeRecordId);
+      if (!rec) return;
+
+      const st = computeRecordStats(rec);
+      const team = computeTeamAverages();
+
+      // (가) Evaluation Header & Summary
+      document.getElementById('evalMetaBadge').textContent = `${rec.phase} | 식별코드: ${rec.code} | ${rec.squad} | ${rec.role} | 경력: ${rec.career} | 일시: ${rec.timestamp}`;
+      document.getElementById('evalLevelTitle').textContent = st.gradeLabel;
+      document.getElementById('evalSummaryDesc').textContent = st.summary;
+      document.getElementById('evalTotalScore').textContent = `${st.total}점`;
+      document.getElementById('evalAvgScore').textContent = st.avg.toFixed(2);
+
+      const pill = document.getElementById('evalGradePill');
+      pill.textContent = `Level ${st.level}`;
+      pill.className = `mt-1 px-3 py-1 rounded-full text-xs font-extrabold inline-block ${st.gradeBadgeClass}`;
+
+      // Domain Breakdown Table
+      const tbody = document.getElementById('evalDomainTableBody');
+      tbody.innerHTML = DOMAINS.map(d => {
+        const dSum = st.domainScores[d.id];
+        const dAvg = st.domainAvgs[d.id];
+        const tAvg = team.domainAvgs[d.id];
+        const gapSme = dAvg - 4.25;
+        const gapStr = (gapSme >= 0 ? `+${gapSme.toFixed(2)}` : gapSme.toFixed(2));
+        const gapColor = gapSme >= 0 ? 'text-emerald-600 font-extrabold' : 'text-red-600 font-extrabold';
+
+        let statusBadge = '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold">탁월(SME 수준)</span>';
+        if (dAvg < 2.75) statusBadge = '<span class="px-2 py-0.5 rounded-md bg-red-100 text-red-800 text-xs font-bold">취약(집중개선)</span>';
+        else if (dAvg < 3.50) statusBadge = '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold">주의(절차보완)</span>';
+        else if (dAvg < 4.25) statusBadge = '<span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-xs font-bold">양호(Qualified)</span>';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-800">${d.name}</td>
+            <td class="py-2.5 px-3 text-center font-bold">${dSum} / 25</td>
+            <td class="py-2.5 px-3 text-center font-extrabold text-kcgNavy">${dAvg.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-center text-slate-600 font-semibold">${tAvg.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-center ${gapColor}">${gapStr}</td>
+            <td class="py-2.5 px-3">${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // (나) Weak Items Prescriptions + Sources + Expected Effects
+      const weakBadge = document.getElementById('weakItemCountBadge');
+      const weakContainer = document.getElementById('weakItemsPrescriptionContainer');
+      weakBadge.textContent = `3점 이하 취약·보완 문항: ${st.weakItems.length}건`;
+
+      if (st.weakItems.length === 0) {
+        weakContainer.innerHTML = `
+          <div class="md:col-span-2 p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-4">
+            <i data-lucide="award" class="w-10 h-10 text-emerald-600 shrink-0"></i>
+            <div>
+              <h4 class="font-extrabold text-base">모든 문항이 4점 이상(양호·탁월)으로 진단되었습니다!</h4>
+              <p class="text-xs mt-1 leading-relaxed">현재의 10,000% 규정 준수 태도와 데이터 기반 소통 역량을 유지하며, 팀 내 신임 대원 멘토링(문항 5) 및 표준 운영·비상절차서(OPs/EPs) 고도화를 주도하시기 바랍니다. (근거: Roughton et al., 2019 Ch.16 SME & Mentor 역할)</p>
+            </div>
+          </div>
+        `;
+      } else {
+        weakContainer.innerHTML = st.weakItems.map(item => `
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 flex flex-col justify-between shadow-2xs">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-kcgNavy text-white text-xs font-extrabold">문항 Q${item.no} · 영역 ${item.domain}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${item.score <= 2 ? 'bg-red-100 text-red-700 border border-red-300' : 'bg-amber-100 text-amber-800 border border-amber-300'}">응답 점수: ${item.score}점</span>
+              </div>
+              <p class="text-xs font-bold text-slate-800 mb-3 leading-relaxed">"${item.text}"</p>
+
+              <div class="space-y-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                  <div class="font-extrabold text-kcgNavy mb-0.5">① 맞춤형 안전관리 개선방안</div>
+                  <p class="text-slate-700 leading-relaxed">${item.action}</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200">
+                  <div class="font-extrabold text-emerald-900 mb-0.5">② 방안 수행에 따른 예상 개선효과</div>
+                  <p class="text-emerald-800 leading-relaxed">${item.effect}</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-amber-200/80 text-[11px] text-slate-600 font-semibold">
+              <strong>③ 개선방안 출처 근거:</strong> ${item.actionSource}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render 4 Charts & Table
+      renderAllCharts(rec, st, team);
+      renderRecordsTable();
+      lucide.createIcons();
+    }
+
+    function renderAllCharts(rec, st, team) {
+      // 1. Radar Chart
+      const ctxRadar = document.getElementById('radarChartCanvas').getContext('2d');
+      if (radarChartInstance) radarChartInstance.destroy();
+      radarChartInstance = new Chart(ctxRadar, {
+        type: 'radar',
+        data: {
+          labels: DOMAINS.map(d => d.short),
+          datasets: [
+            {
+              label: `${rec.code} 개인 점수`,
+              data: ['I','II','III','IV','V'].map(k => Number(st.domainAvgs[k].toFixed(2))),
+              backgroundColor: 'rgba(0, 168, 232, 0.22)',
+              borderColor: '#00A8E8',
+              pointBackgroundColor: '#0B192C',
+              borderWidth: 2.5
+            },
+            {
+              label: '특수구조팀 누적 평균',
+              data: ['I','II','III','IV','V'].map(k => Number(team.domainAvgs[k].toFixed(2))),
+              backgroundColor: 'rgba(100, 116, 139, 0.12)',
+              borderColor: '#64748B',
+              borderDash: [4, 4],
+              borderWidth: 2
+            },
+            {
+              label: 'SME 목표 기준선 (4.25)',
+              data: [4.25, 4.25, 4.25, 4.25, 4.25],
+              backgroundColor: 'transparent',
+              borderColor: '#F59E0B',
+              borderDash: [6, 3],
+              borderWidth: 2,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: { min: 1, max: 5, ticks: { stepSize: 1 } }
+          }
+        }
+      });
+
+      // 2. Tribal Knowledge (II) vs 10,000% Compliance (IV) Gap Bar Chart
+      const ctxGap = document.getElementById('gapBarChartCanvas').getContext('2d');
+      if (gapBarChartInstance) gapBarChartInstance.destroy();
+      const d2 = Number(st.domainAvgs.II.toFixed(2));
+      const d4 = Number(st.domainAvgs.IV.toFixed(2));
+      const diff = Number((d2 - d4).toFixed(2));
+
+      gapBarChartInstance = new Chart(ctxGap, {
+        type: 'bar',
+        data: {
+          labels: ['영역 II. 부족 지식 공식화·문서화', '영역 IV. 10,000% 현장 규정 준수'],
+          datasets: [
+            {
+              label: `${rec.code} 평균`,
+              data: [d2, d4],
+              backgroundColor: ['#0B192C', '#00A8E8'],
+              borderRadius: 8,
+              barThickness: 42
+            },
+            {
+              label: '팀 평균',
+              data: [Number(team.domainAvgs.II.toFixed(2)), Number(team.domainAvgs.IV.toFixed(2))],
+              backgroundColor: ['#CBD5E1', '#94A3B8'],
+              borderRadius: 8,
+              barThickness: 42
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 5 } }
+        }
+      });
+
+      const gapAlert = document.getElementById('gapAlertBox');
+      if (Math.abs(diff) >= 0.6) {
+        if (d2 > d4) {
+          gapAlert.className = 'p-3 rounded-xl text-xs font-bold bg-red-50 text-red-800 border border-red-200';
+          gapAlert.textContent = `[절차 실행 괴리 경보] 문서화·근거 인식(${d2}) 대비 현장 규정 준수(${d4})가 ${Math.abs(diff).toFixed(2)}점 낮습니다. 규정은 인지하나 현장에서 비공식 관행대로 생략할 위험이 있으므로 TCRM 및 감독관 현장 검증이 시급합니다.`;
+        } else {
+          gapAlert.className = 'p-3 rounded-xl text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200';
+          gapAlert.textContent = `[암묵지 의존 경보] 현장 수칙 준수(${d4})에 비해 부족 지식 공식 문서화 인식(${d2})이 ${Math.abs(diff).toFixed(2)}점 낮습니다. 개인 노하우를 표준 운영절차서(OPs/EPs)와 체크리스트로 전환해야 합니다.`;
+        }
+      } else {
+        gapAlert.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        gapAlert.textContent = `[정합성 양호] 영역 II(${d2})와 영역 IV(${d4}) 간 편차가 ${Math.abs(diff).toFixed(2)}점으로 문서화된 절차 인식과 현장 안전수칙 이행이 균형을 이루고 있습니다.`;
+      }
+
+      // 3. Career Cohort Chart (10,000-hour rule: Q13 Optimism Bias & Q25 Near-miss sharing)
+      const cohorts = ['5년 미만', '5년 이상 ~ 10년 미만', '10년 이상 ~ 15년 미만', '15년 이상'];
+      const q13Avgs = cohorts.map(c => {
+        const sub = recordsDB.filter(r => r.career === c);
+        if (!sub.length) return 0;
+        return Number((sub.reduce((a, r) => a + r.answers[12], 0) / sub.length).toFixed(2));
+      });
+      const q25Avgs = cohorts.map(c => {
+        const sub = recordsDB.filter(r => r.career === c);
+        if (!sub.length) return 0;
+        return Number((sub.reduce((a, r) => a + r.answers[24], 0) / sub.length).toFixed(2));
+      });
+
+      const ctxCohort = document.getElementById('cohortChartCanvas').getContext('2d');
+      if (cohortChartInstance) cohortChartInstance.destroy();
+      cohortChartInstance = new Chart(ctxCohort, {
+        type: 'bar',
+        data: {
+          labels: ['5년 미만(<1만h)', '5~10년(SME 진입)', '10~15년(선임)', '15년 이상(Master)'],
+          datasets: [
+            { label: '낙관적 편향 통제 (문항 13)', data: q13Avgs, backgroundColor: '#F59E0B', borderRadius: 6 },
+            { label: '비처벌적 아차사고 공유 (문항 25)', data: q25Avgs, backgroundColor: '#0B192C', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 5 } }
+        }
+      });
+
+      // 4. Squad (1~4반) Distribution Chart
+      const squads = ['1반', '2반', '3반', '4반', '상황관리·지원'];
+      const squadAvgs = squads.map(sq => {
+        const sub = recordsDB.filter(r => r.squad === sq);
+        if (!sub.length) return 0;
+        return Number((sub.reduce((a, r) => a + computeRecordStats(r).avg, 0) / sub.length).toFixed(2));
+      });
+
+      const ctxSquad = document.getElementById('squadRoleChartCanvas').getContext('2d');
+      if (squadRoleChartInstance) squadRoleChartInstance.destroy();
+      squadRoleChartInstance = new Chart(ctxSquad, {
+        type: 'bar',
+        data: {
+          labels: squads,
+          datasets: [
+            {
+              label: '반별 안전문화 평균 점수 (5.00 만점)',
+              data: squadAvgs,
+              backgroundColor: ['#0B192C', '#00A8E8', '#0284C7', '#334155', '#F59E0B'],
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { min: 0, max: 5 } }
+        }
+      });
+    }
+
+    function renderRecordsTable() {
+      const sqFilter = document.getElementById('filterTableSquad').value;
+      const roleFilter = document.getElementById('filterTableRole').value;
+      const tbody = document.getElementById('recordsTableBody');
+
+      const filtered = recordsDB.filter(r => {
+        const m1 = sqFilter === 'ALL' || r.squad === sqFilter;
+        const m2 = roleFilter === 'ALL' || r.role === roleFilter;
+        return m1 && m2;
+      });
+
+      tbody.innerHTML = filtered.map(r => {
+        const st = computeRecordStats(r);
+        const isSel = r.id === activeRecordId;
+        return `
+          <tr class="${isSel ? 'bg-sky-50 font-semibold' : 'hover:bg-slate-50'}">
+            <td class="py-2.5 px-3">${r.phase.includes('2차') ? '<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold">2차 재진단</span>' : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold">1차 진단</span>'}</td>
+            <td class="py-2.5 px-3 font-bold text-kcgNavy">${r.code}</td>
+            <td class="py-2.5 px-3">${r.squad}</td>
+            <td class="py-2.5 px-3">${r.role.split('(')[0]}</td>
+            <td class="py-2.5 px-3">${r.career}</td>
+            <td class="py-2.5 px-3 text-center font-bold">${st.total}점</td>
+            <td class="py-2.5 px-3 text-center font-extrabold text-kcgCyan">${st.avg.toFixed(2)}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${st.gradeBadgeClass}">Lv.${st.level}</span></td>
+            <td class="py-2.5 px-3 text-center">
+              <button onclick="onChangeActiveRecord('${r.id}')" class="px-2.5 py-1 rounded-lg bg-kcgNavy text-white text-[11px] font-bold hover:bg-slate-700">선택 분석</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. TAB 3: 7-STEP CLOSED-LOOP SAFETY IMPROVEMENT CYCLE ENGINE
+    // =========================================================================
+    function getOrInitCycleState(recId) {
+      if (!cycleWorkState[recId]) {
+        cycleWorkState[recId] = {
+          hazards: ['수심 60 fsw 초과 / 선체 내부 밀폐공간 진입 (실제 위험원 Hazard)', '조류 1노트 초과 및 시야 불량 (실제 위험원 Hazard)'],
+          causes: ['베테랑 낙관적 편향(Optimism Bias) 및 비공식 부족 지식(Tribal Knowledge) 의존', '과업 과부하(Task Loading) 시 2인 무결성 체크리스트 구두 생략 경향'],
+          verifications: [true, true, true, false],
+          debriefNote: '입수 전 2인 무결성 점검(Two-person integrity) 및 밀폐공간 EGS·입구 텐더 배치를 100% 이행 확인함. 수중 어망 조우 아차사고(HAZREPS)를 비처벌적 학습 사례로 전 반(1~4반) 인수인계 공지에 반영함.'
+        };
+      }
+      return cycleWorkState[recId];
+    }
+
+    function saveCycleState() {
+      localStorage.setItem(STORAGE_KEY_CYCLE_LOGS, JSON.stringify(cycleWorkState));
+    }
+
+    function renderCycleWorkflow() {
+      populateRecordSelectors();
+      renderGlobalStepperBar();
+
+      // Render Top 7-Node Visual Diagram
+      const diag = document.getElementById('cycleVisualDiagram');
+      diag.innerHTML = CYCLE_STEPS_META.map(s => {
+        const active = activeCycleStep === s.step;
+        return `
+          <button onclick="selectCycleStepInternal(${s.step})"
+            class="text-left p-3.5 rounded-2xl border transition-all flex flex-col justify-between ${active ? 'bg-kcgCyan text-kcgNavy border-white font-extrabold cycle-node-active' : 'bg-slate-800/90 text-slate-200 border-slate-700 hover:bg-slate-700'}">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs px-2 py-0.5 rounded-md ${active ? 'bg-kcgNavy text-kcgCyan font-black' : 'bg-slate-900 text-sky-400 font-bold'}">Step ${s.step}</span>
+              <i data-lucide="${s.icon}" class="w-4 h-4 ${active ? 'text-kcgNavy' : 'text-kcgCyan'}"></i>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold leading-tight">${s.title}</div>
+              <div class="text-[10px] ${active ? 'text-slate-800' : 'text-slate-400'} mt-0.5">${s.eng}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const rec = recordsDB.find(r => r.id === activeRecordId);
+      const ws = document.getElementById('cycleStepWorkspace');
+      if (!rec) {
+        ws.innerHTML = '<p class="text-sm text-slate-500">분석할 진단 기록이 없습니다.</p>';
+        return;
+      }
+
+      const st = computeRecordStats(rec);
+      const team = computeTeamAverages();
+      const cState = getOrInitCycleState(rec.id);
+
+      // Supervisor vs Diver role gap calculation
+      const supRecs = recordsDB.filter(r => r.role.includes('잠수감독관'));
+      const divRecs = recordsDB.filter(r => r.role.includes('주잠수사'));
+      const supAvg = supRecs.length ? (supRecs.reduce((a,r)=>a+computeRecordStats(r).avg,0)/supRecs.length) : 0;
+      const divAvg = divRecs.length ? (divRecs.reduce((a,r)=>a+computeRecordStats(r).avg,0)/divRecs.length) : 0;
+
+      if (activeCycleStep === 1) {
+        ws.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-extrabold text-kcgCyan">순환모형 Step ① / 7</span>
+                <h3 class="text-xl font-extrabold text-kcgNavy">Step 1. 안전인식 진단 (Safety Perception Diagnosis)</h3>
+              </div>
+              <button onclick="switchMainTab('tab1')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-kcgNavy font-bold text-xs">신규 설문 입력 화면으로</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500 font-bold">대상 대원 프로필</div>
+                <div class="text-base font-extrabold text-kcgNavy mt-1">${rec.code} (${rec.squad})</div>
+                <div class="text-xs text-slate-600 mt-1">${rec.role} · 경력 ${rec.career}</div>
+                <div class="text-xs text-sky-700 font-semibold mt-1">${rec.phase}</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500 font-bold">진단 점수 및 성숙도 등급</div>
+                <div class="text-2xl font-black text-kcgNavy mt-1">${st.total} / 125점 <span class="text-base text-kcgCyan">(평균 ${st.avg.toFixed(2)})</span></div>
+                <div class="mt-1"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${st.gradeBadgeClass}">${st.gradeLabel}</span></div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500 font-bold">도출된 보완 필요 문항(3점 이하)</div>
+                <div class="text-2xl font-black text-amber-600 mt-1">${st.weakItems.length}개 문항</div>
+                <div class="text-xs text-slate-600 mt-1">다음 단계에서 SME 기준선 및 직책 간 인식 차이를 확인합니다.</div>
+              </div>
+            </div>
+            <div class="flex justify-end pt-2">
+              <button onclick="selectCycleStepInternal(2)" class="px-5 py-2.5 rounded-xl bg-kcgNavy text-white font-extrabold text-xs flex items-center gap-2 hover:bg-slate-800">
+                다음 단계: Step ② 인식 차이 확인 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (activeCycleStep === 2) {
+        ws.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-extrabold text-kcgCyan">순환모형 Step ② / 7</span>
+                <h3 class="text-xl font-extrabold text-kcgNavy">Step 2. 인식 차이(Gap) 확인 (Perception Gap Verification)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">SME 목표선(4.25), 팀 평균, 영역 II vs IV 실행 괴리, 감독관 vs 주잠수사 직책 편차 자동 검증</p>
+              </div>
+              <button onclick="switchMainTab('tab2')" class="px-4 py-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 font-bold text-xs">시각화 차트 전체 보기</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-extrabold text-slate-800 mb-2">1) SME 목표선(4.25) 대비 영역별 Gap</div>
+                <ul class="space-y-1.5">
+                  ${DOMAINS.map(d => {
+                    const g = st.domainAvgs[d.id] - 4.25;
+                    return `<li class="flex justify-between"><span>${d.short}</span><strong class="${g < 0 ? 'text-red-600' : 'text-emerald-600'}">${g >= 0 ? '+' : ''}${g.toFixed(2)}점</strong></li>`;
+                  }).join('')}
+                </ul>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-extrabold text-slate-800 mb-2">2) 문서화(영역 II) vs 규정 준수(영역 IV) 괴리</div>
+                <div class="text-sm font-bold text-kcgNavy">영역 II: ${st.domainAvgs.II.toFixed(2)} vs 영역 IV: ${st.domainAvgs.IV.toFixed(2)}</div>
+                <p class="text-slate-600 mt-2 leading-relaxed">편차 절대값: <strong>${Math.abs(st.domainAvgs.II - st.domainAvgs.IV).toFixed(2)}점</strong>. 부족 지식의 공식 매뉴얼화와 현장 10,000% 수칙 준수 간의 정합성을 검토합니다.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-extrabold text-slate-800 mb-2">3) 직책 간(잠수감독관 vs 주잠수사) 인식 편차</div>
+                <div class="text-sm font-bold text-kcgNavy">감독관 평균 ${supAvg.toFixed(2)} vs 주잠수사 평균 ${divAvg.toFixed(2)}</div>
+                <p class="text-slate-600 mt-2 leading-relaxed">직책 간 인식 격차: <strong>${Math.abs(supAvg - divAvg).toFixed(2)}점</strong>. 현장 지휘자의 안전 기대치와 실무 잠수사의 체감 위험 간 간극 해소가 필요합니다.</p>
+              </div>
+            </div>
+
+            <div class="flex justify-between pt-2">
+              <button onclick="selectCycleStepInternal(1)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">← Step ① 이전</button>
+              <button onclick="selectCycleStepInternal(3)" class="px-5 py-2.5 rounded-xl bg-kcgNavy text-white font-extrabold text-xs flex items-center gap-2 hover:bg-slate-800">
+                다음 단계: Step ③ 작업위험 및 원인 검토 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (activeCycleStep === 3) {
+        const hazardOptions = [
+          '수심 60 fsw 초과 / 선체 내부 밀폐공간 진입 (실제 위험원 Hazard)',
+          '조류 1노트 초과 및 시야 불량 (실제 위험원 Hazard)',
+          '저수온(37°F 이하 동결 위험) 및 수중 중작업 (실제 위험원 Hazard)',
+          '고압 충전 호스 파단 위험 및 호흡기체 오염 가능성 (실제 위험원 Hazard)'
+        ];
+        const causeOptions = [
+          '베테랑 낙관적 편향(Optimism Bias) 및 비공식 부족 지식(Tribal Knowledge) 의존',
+          '과업 과부하(Task Loading) 시 2인 무결성 체크리스트 구두 생략 경향',
+          '수면 부족·피로 누적 상태에서의 무리한 잠수 강행 위험',
+          '아차사고(Near-miss) 및 장비 결함 공유 미흡에 따른 정보 단절'
+        ];
+
+        ws.innerHTML = `
+          <div class="space-y-4">
+            <div class="border-b border-slate-200 pb-4">
+              <span class="text-xs font-extrabold text-kcgCyan">순환모형 Step ③ / 7 (USN Ch.6 Deliberate ORM 5단계 & Roughton Ch.16)</span>
+              <h3 class="text-xl font-extrabold text-kcgNavy">Step 3. 작업위험(Hazard) 및 근본 원인 검토</h3>
+              <p class="text-xs text-slate-500 mt-0.5">'감압병 발생'과 같은 단순 결과(Outcome)가 아니라 실제 수중 위험원(Hazard)과 인적·문화적 원인을 분리하여 특정합니다.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-red-50/50 border border-red-200 space-y-2">
+                <div class="font-extrabold text-red-900">1) 수중구조 작업 실제 위험원(Hazard) 식별 (USN Fig. 6-9)</div>
+                ${hazardOptions.map(hz => `
+                  <label class="flex items-start gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-red-600" onchange="toggleCycleArrayItem('${rec.id}','hazards','${hz}')" ${cState.hazards.includes(hz) ? 'checked' : ''} />
+                    <span class="font-semibold text-slate-800">${hz}</span>
+                  </label>
+                `).join('')}
+              </div>
+
+              <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-2">
+                <div class="font-extrabold text-amber-900">2) 인식 차이 유발 인적·조직적 원인 검토 (Ch.16 & USN Ch.6-4.2)</div>
+                ${causeOptions.map(cs => `
+                  <label class="flex items-start gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-600" onchange="toggleCycleArrayItem('${rec.id}','causes','${cs}')" ${cState.causes.includes(cs) ? 'checked' : ''} />
+                    <span class="font-semibold text-slate-800">${cs}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex justify-between pt-2">
+              <button onclick="selectCycleStepInternal(2)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">← Step ② 이전</button>
+              <button onclick="selectCycleStepInternal(4)" class="px-5 py-2.5 rounded-xl bg-kcgNavy text-white font-extrabold text-xs flex items-center gap-2 hover:bg-slate-800">
+                다음 단계: Step ④ 안전관리 개선조치 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (activeCycleStep === 4) {
+        const targetPrescriptions = st.weakItems.length ? st.weakItems : QUESTIONS.filter(q => [7, 9, 13, 18].includes(q.no));
+        ws.innerHTML = `
+          <div class="space-y-4">
+            <div class="border-b border-slate-200 pb-4">
+              <span class="text-xs font-extrabold text-kcgCyan">순환모형 Step ④ / 7 (개선조치 · 법령/교범 출처 · 예상 개선효과 통합)</span>
+              <h3 class="text-xl font-extrabold text-kcgNavy">Step 4. 안전관리 개선조치 수립 및 예상 효과 매핑</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${st.weakItems.length ? `진단에서 도출된 ${st.weakItems.length}개 취약 문항에 대한 필수 개선조치입니다.` : '전 영역 우수 대원용 핵심 유지·고도화 표준 안전조치입니다.'}</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+              ${targetPrescriptions.map(item => `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="font-extrabold text-kcgNavy">[Q${item.no} · 영역 ${item.domain}] 안전관리 개선조치</div>
+                  <p class="text-slate-800 leading-relaxed">${item.action}</p>
+                  <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">
+                    <strong>예상 개선효과:</strong> ${item.effect}
+                  </div>
+                  <div class="text-[11px] text-slate-500 font-semibold">출처 근거: ${item.actionSource}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex justify-between pt-2">
+              <button onclick="selectCycleStepInternal(3)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">← Step ③ 이전</button>
+              <button onclick="selectCycleStepInternal(5)" class="px-5 py-2.5 rounded-xl bg-kcgNavy text-white font-extrabold text-xs flex items-center gap-2 hover:bg-slate-800">
+                다음 단계: Step ⑤ 현장 이행 확인 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (activeCycleStep === 5) {
+        const verLabels = [
+          '[문서화·절차] 비공식 관행을 배제하고 승인된 운영·비상절차서(OPs/EPs) 및 현장조치 행동매뉴얼 비치 확인 (재난안전법 제34조의5 / USN Ch.4)',
+          '[2인 무결성 점검] 입수 전 체크리스트 기반 잠수감독관·텐더 2인 교차 확인(Two-person integrity) 실명 서명 완료 (USN Ch.4-2.6)',
+          '[생명유지 장비] 60 fsw 초과 또는 밀폐공간 진입 시 EGS 착용 및 입구 텐딩 다이버 배치 완료 (USN Ch.8-3.2.3 & App.2C)',
+          '[설비 안전도] 별표 3 잠수설비 점검(챔버 BIBS, 공기순도 CO₂≤1000ppm/CO≤10ppm, 충전 호스 Whip check, 밸브 태그아웃) 이행 완료 (중특단 규칙 제24조)'
+        ];
+        const doneCnt = cState.verifications.filter(Boolean).length;
+        const pct = Math.round((doneCnt / verLabels.length) * 100);
+
+        ws.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-extrabold text-kcgCyan">순환모형 Step ⑤ / 7</span>
+                <h3 class="text-xl font-extrabold text-kcgNavy">Step 5. 잠수감독관·팀장 현장 이행 확인 (Implementation Verification)</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${pct === 100 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">현장 이행률 ${pct}%</span>
+            </div>
+
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+
+            <div class="space-y-2.5 text-xs sm:text-sm">
+              ${verLabels.map((lbl, idx) => `
+                <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100">
+                  <input type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-600" onchange="toggleVerificationItem('${rec.id}', ${idx})" ${cState.verifications[idx] ? 'checked' : ''} />
+                  <span class="font-semibold text-slate-800">${lbl}</span>
+                </label>
+              `).join('')}
+            </div>
+
+            <div class="flex justify-between pt-2">
+              <button onclick="selectCycleStepInternal(4)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">← Step ④ 이전</button>
+              <button onclick="selectCycleStepInternal(6)" class="px-5 py-2.5 rounded-xl bg-kcgNavy text-white font-extrabold text-xs flex items-center gap-2 hover:bg-slate-800">
+                다음 단계: Step ⑥ 사후 피드백(Feedback) <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (activeCycleStep === 6) {
+        ws.innerHTML = `
+          <div class="space-y-4">
+            <div class="border-b border-slate-200 pb-4">
+              <span class="text-xs font-extrabold text-kcgCyan">순환모형 Step ⑥ / 7 (USN TCRM 'D' Do & Debrief · HAZREPS/FAR · 3년 보관)</span>
+              <h3 class="text-xl font-extrabold text-kcgNavy">Step 6. 사후 디브리핑 및 비처벌적 학습조직 피드백 환류</h3>
+              <p class="text-xs text-slate-500 mt-0.5">현장 이행 결과와 아차사고(Near-miss)를 IPO 큐레이션 Stage 4(논평자 해설) 및 3년 보관 기록으로 환류합니다.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">사후 강평(Debriefing) 및 학습조직 피드백 기록문</label>
+              <textarea id="cycleDebriefTextarea" rows="4" oninput="updateDebriefText('${rec.id}', this.value)" class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm font-semibold focus:outline-none focus:border-kcgCyan">${cState.debriefNote}</textarea>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="pushFeedbackToIpo('${rec.id}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i> 이 피드백을 [Tool 2] IPO 브리핑 보드(Output)로 즉시 전파
+              </button>
+            </div>
+
+            <div class="flex justify-between pt-2">
+              <button onclick="selectCycleStepInternal(5)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">← Step ⑤ 이전</button>
+              <button onclick="selectCycleStepInternal(7)" class="px-5 py-2.5 rounded-xl bg-kcgNavy text-white font-extrabold text-xs flex items-center gap-2 hover:bg-slate-800">
+                다음 단계: Step ⑦ 재진단(Re-Diagnosis) 비교 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (activeCycleStep === 7) {
+        // Find matching Pre & Post for this respondent code
+        const sameCodeRecs = recordsDB.filter(r => r.code.toLowerCase() === rec.code.toLowerCase());
+        const preRec = sameCodeRecs.find(r => r.phase.includes('1차')) || rec;
+        const postRec = sameCodeRecs.find(r => r.phase.includes('2차'));
+
+        const preStats = computeRecordStats(preRec);
+        const postStats = postRec ? computeRecordStats(postRec) : null;
+
+        ws.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-xs font-extrabold text-kcgCyan">순환모형 Step ⑦ / 7 → Step ① 환류 완성</span>
+                <h3 class="text-xl font-extrabold text-kcgNavy">Step 7. 재진단(Re-Diagnosis) 전·후 개선효과 검증 및 순환 환류</h3>
+                <p class="text-xs text-slate-500 mt-0.5">식별코드 <strong>${rec.code}</strong> 대원의 1차 초기진단(Pre) 대비 2차 재진단(Post) 안전인식 향상도 분석</p>
+              </div>
+              <button onclick="launchReDiagnosisFor('${rec.code}', '${rec.squad}', '${rec.role}', '${rec.career}')"
+                class="px-5 py-3 rounded-xl bg-kcgCyan hover:bg-sky-400 text-kcgNavy font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-md transition shrink-0">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> [${rec.code}] 동일 ID로 2차 재진단 실시하기
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-5 space-y-3 text-xs">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-slate-500 font-bold">1차 초기진단 (Pre-Test)</div>
+                  <div class="text-xl font-black text-slate-800 mt-0.5">${preStats.total}점 <span class="text-sm font-bold text-slate-500">(평균 ${preStats.avg.toFixed(2)} · Lv.${preStats.level})</span></div>
+                </div>
+                <div class="p-4 rounded-xl ${postStats ? 'bg-emerald-50 border border-emerald-300' : 'bg-amber-50 border border-amber-200'}">
+                  <div class="font-bold ${postStats ? 'text-emerald-800' : 'text-amber-900'}">${postStats ? '2차 재진단 완료 (Post Re-Diagnosis)' : '2차 재진단 대기 중 (시뮬레이션 목표치 표시)'}</div>
+                  ${postStats
+                    ? `<div class="text-2xl font-black text-emerald-700 mt-0.5">${postStats.total}점 <span class="text-sm font-extrabold">(+${postStats.total - preStats.total}점 상승! · 평균 ${postStats.avg.toFixed(2)} · Lv.${postStats.level})</span></div>`
+                    : `<p class="text-amber-800 mt-1 leading-relaxed">우측 상단 <strong>[동일 ID로 2차 재진단 실시하기]</strong> 버튼을 클릭하여 개선조치 이행 후 실제 재진단을 수행하면 전·후 실측 데이터가 즉시 비교됩니다. (참고: <code>KCG-SRT-01</code> 대원을 선택하면 실제 1차 73점 → 2차 110점 향상 사례를 바로 확인할 수 있습니다.)</p>`
+                  }
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 h-64">
+                <canvas id="reDiagCompareCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="flex justify-between pt-2">
+              <button onclick="selectCycleStepInternal(6)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">← Step ⑥ 이전</button>
+              <button onclick="selectCycleStepInternal(1)" class="px-5 py-2.5 rounded-xl bg-slate-900 text-kcgCyan font-extrabold text-xs flex items-center gap-2 hover:bg-slate-800">
+                <i data-lucide="rotate-cw" class="w-4 h-4"></i> Step ① 안전인식 진단으로 순환 환류
+              </button>
+            </div>
+          </div>
+        `;
+
+        // Render Pre vs Post Chart
+        setTimeout(() => {
+          const canvas = document.getElementById('reDiagCompareCanvas');
+          if (!canvas) return;
+          if (reDiagSimChartInstance) reDiagSimChartInstance.destroy();
+          const postData = postStats
+            ? ['I','II','III','IV','V'].map(k => Number(postStats.domainAvgs[k].toFixed(2)))
+            : ['I','II','III','IV','V'].map(k => Number(Math.min(5, preStats.domainAvgs[k] + 0.85).toFixed(2)));
+
+          reDiagSimChartInstance = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: DOMAINS.map(d => d.short),
+              datasets: [
+                {
+                  label: '1차 초기진단 (Pre)',
+                  data: ['I','II','III','IV','V'].map(k => Number(preStats.domainAvgs[k].toFixed(2))),
+                  backgroundColor: '#94A3B8',
+                  borderRadius: 6
+                },
+                {
+                  label: postStats ? '2차 재진단 실측 (Post)' : '개선조치 후 예상 목표치 (Simulated)',
+                  data: postData,
+                  backgroundColor: postStats ? '#10B981' : '#00A8E8',
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { y: { min: 0, max: 5 } }
+            }
+          });
+        }, 30);
+      }
+
+      lucide.createIcons();
+    }
+
+    function selectCycleStepInternal(stepNum) {
+      activeCycleStep = stepNum;
+      renderCycleWorkflow();
+    }
+
+    function toggleCycleArrayItem(recId, field, val) {
+      const st = getOrInitCycleState(recId);
+      const idx = st[field].indexOf(val);
+      if (idx >= 0) st[field].splice(idx, 1);
+      else st[field].push(val);
+      saveCycleState();
+    }
+
+    function toggleVerificationItem(recId, idx) {
+      const st = getOrInitCycleState(recId);
+      st.verifications[idx] = !st.verifications[idx];
+      saveCycleState();
+      renderCycleWorkflow();
+    }
+
+    function updateDebriefText(recId, text) {
+      const st = getOrInitCycleState(recId);
+      st.debriefNote = text;
+      saveCycleState();
+    }
+
+    function pushFeedbackToIpo(recId) {
+      const rec = recordsDB.find(r => r.id === recId);
+      const st = getOrInitCycleState(recId);
+      if (!st.debriefNote.trim()) {
+        showToast('전파할 디브리핑 내용을 입력해 주세요.', 'warn');
+        return;
+      }
+      ipoCards.unshift({
+        id: 'IPO-' + Date.now(),
+        status: 'output',
+        source: `사후강평 환류 (${rec ? rec.code : '특수구조팀'})`,
+        stage: 'Stage 4: 논평자(Commentator - 현장 시사점 해설)',
+        commentary: st.debriefNote.trim()
+      });
+      localStorage.setItem(STORAGE_KEY_IPO, JSON.stringify(ipoCards));
+      renderIpoKanban();
+      showToast('피드백 내용이 [Appendix Smart Tool 2] 브리핑 배포(Output) 보드에 등록되었습니다.', 'success');
+    }
+
+    function launchReDiagnosisFor(code, squad, role, career) {
+      document.getElementById('metaPhase').value = '2차 재진단(Re-Diagnosis)';
+      document.getElementById('metaCode').value = code;
+      document.getElementById('metaSquad').value = squad;
+      document.getElementById('metaRole').value = role;
+      document.getElementById('metaCareer').value = career;
+      currentSurveyAnswers = {};
+      renderSurveyQuestions();
+      switchMainTab('tab1');
+      checkPreTestMatch();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`[${code}] 대원의 2차 재진단 모드가 설정되었습니다. 개선 후 인식을 응답해 주세요.`, 'info');
+    }
+
+    // =========================================================================
+    // 11. TAB 4: APPENDIX SMART TOOLS (4 VERIFIED UTILITIES)
+    // =========================================================================
+    function switchSmartTool(toolId) {
+      document.querySelectorAll('.st-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(toolId).classList.remove('hidden');
+
+      document.querySelectorAll('.st-tab-btn').forEach(b => {
+        b.className = 'st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      const active = document.getElementById('btn-' + toolId);
+      active.className = 'st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition bg-kcgNavy text-white';
+      lucide.createIcons();
+    }
+
+    // --- [Smart Tool 1] Search Query Builder (App 16.1 Table 16.1) ---
+    function updateQueryBuilder() {
+      const kw = document.getElementById('qbKeyword').value.trim();
+      const exact = document.getElementById('qbExact').value.trim();
+      const orRaw = document.getElementById('qbOrTerms').value.trim();
+      const site = document.getElementById('qbSite').value;
+      const pdfOnly = document.getElementById('qbPdfOnly').checked;
+      const excludeWiki = document.getElementById('qbExcludeWiki').checked;
+
+      const parts = [];
+      if (kw) parts.push(kw);
+      if (exact) parts.push(`"${exact}"`);
+      if (orRaw) {
+        const orList = orRaw.split(',').map(s => s.trim()).filter(Boolean);
+        if (orList.length > 1) {
+          parts.push(`(${orList.join(' OR ')})`);
+        } else if (orList.length === 1) {
+          parts.push(orList[0]);
+        }
+      }
+      if (site) parts.push(`site:${site}`);
+      if (pdfOnly) parts.push('filetype:pdf');
+      if (excludeWiki) parts.push('-inurl:wikipedia.org');
+
+      const finalQuery = parts.join(' ');
+      document.getElementById('qbResultBox').textContent = finalQuery || '(검색 조건을 입력하세요)';
+
+      const encoded = encodeURIComponent(finalQuery);
+      document.getElementById('qbGoogleLink').href = `https://www.google.com/search?q=${encoded}`;
+      document.getElementById('qbScholarLink').href = `https://scholar.google.com/scholar?q=${encoded}`;
+    }
+
+    function copyGeneratedQuery() {
+      const q = document.getElementById('qbResultBox').textContent;
+      copyTextSafe(q, '최적화 안전정보 검색 쿼리가 복사되었습니다.');
+    }
+
+    // --- [Smart Tool 2] IPO Kanban Board (App 16.2) ---
+    function renderIpoKanban() {
+      const cols = { input: [], process: [], output: [] };
+      ipoCards.forEach(c => {
+        if (cols[c.status]) cols[c.status].push(c);
+      });
+
+      ['input', 'process', 'output'].forEach(st => {
+        document.getElementById(`cnt-${st}`).textContent = cols[st].length;
+        const box = document.getElementById(`kanban-${st}`);
+        box.innerHTML = cols[st].map(card => {
+          let moveBtns = '';
+          if (st === 'input') {
+            moveBtns = `<button onclick="moveIpoCard('${card.id}','process')" class="px-2 py-1 rounded bg-amber-500 text-white font-bold text-[11px]">검증·논평 이동 →</button>`;
+          } else if (st === 'process') {
+            moveBtns = `
+              <button onclick="moveIpoCard('${card.id}','input')" class="px-2 py-1 rounded bg-slate-200 text-slate-700 font-bold text-[11px]">←</button>
+              <button onclick="moveIpoCard('${card.id}','output')" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold text-[11px]">브리핑 배포 완료 →</button>
+            `;
+          } else {
+            moveBtns = `<button onclick="moveIpoCard('${card.id}','process')" class="px-2 py-1 rounded bg-slate-200 text-slate-700 font-bold text-[11px]">← 수정</button>`;
+          }
+
+          return `
+            <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1.5 text-xs">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-extrabold text-kcgNavy text-[11px]">${card.source}</span>
+                <button onclick="deleteIpoCard('${card.id}')" class="text-slate-400 hover:text-red-600 font-bold">✕</button>
+              </div>
+              <div class="text-[11px] font-bold text-sky-700">${card.stage}</div>
+              <p class="text-slate-700 leading-relaxed">${card.commentary}</p>
+              <div class="pt-1 flex justify-end gap-1">${moveBtns}</div>
+            </div>
+          `;
+        }).join('');
+      });
+
+      // Generate Standard 08:30~09:00 Handover Briefing Text
+      const outCards = cols.output;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const lines = [
+        `[중앙해양특수구조단 특수구조팀 일일 교대 인수인계(08:30~09:00) 및 사전 안전브리핑 공지]`,
+        `• 일자: ${todayStr} | 기준: 중특단 운영규칙 제11조제6항 [별표 1] & Roughton Ch.16 IPO 큐레이션`,
+        `------------------------------------------------------------------`
+      ];
+      if (!outCards.length) {
+        lines.push(`• 현재 배포 완료(Output) 단계에 등록된 안전 큐레이션 항목이 없습니다.`);
+      } else {
+        outCards.forEach((c, i) => {
+          lines.push(`${i + 1}. [${c.source}] (${c.stage.split('(')[0].trim()})`);
+          lines.push(`   ↳ 핵심 지침: ${c.commentary}`);
+        });
+      }
+      lines.push(`------------------------------------------------------------------`);
+      lines.push(`※ 전 대원 10,000% 안전수칙 준수 및 위험 감지 시 즉시 '멈추고, 생각하고, 소통(Stop and think)' 실천.`);
+      document.getElementById('ipoBriefingOutput').textContent = lines.join('\n');
+    }
+
+    function addIpoCard() {
+      const source = document.getElementById('ipoSource').value;
+      const stage = document.getElementById('ipoCurationStage').value;
+      const commentary = document.getElementById('ipoCommentary').value.trim();
+      if (!commentary) {
+        showToast('핵심 안전 주제 및 현장 적용 해설을 입력해 주세요.', 'warn');
+        return;
+      }
+      ipoCards.unshift({
+        id: 'IPO-' + Date.now(),
+        status: 'input',
+        source,
+        stage,
+        commentary
+      });
+      document.getElementById('ipoCommentary').value = '';
+      localStorage.setItem(STORAGE_KEY_IPO, JSON.stringify(ipoCards));
+      renderIpoKanban();
+      showToast('신규 안전정보가 Input 채널에 등록되었습니다.', 'success');
+    }
+
+    function moveIpoCard(id, nextStatus) {
+      const c = ipoCards.find(x => x.id === id);
+      if (c) {
+        c.status = nextStatus;
+        localStorage.setItem(STORAGE_KEY_IPO, JSON.stringify(ipoCards));
+        renderIpoKanban();
+      }
+    }
+
+    function deleteIpoCard(id) {
+      ipoCards = ipoCards.filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEY_IPO, JSON.stringify(ipoCards));
+      renderIpoKanban();
+    }
+
+    function copyBriefingNotice() {
+      copyTextSafe(document.getElementById('ipoBriefingOutput').textContent, '표준 안전공지문이 복사되었습니다.');
+    }
+
+    // --- [Smart Tool 3] USN Operational Safety Limits & Air Duration Calculator ---
+    const M_TO_FSW = 3.28084;
+
+    function syncDepthFromFsw() {
+      const fsw = Math.max(0, Number(document.getElementById('calcDepthFsw').value) || 0);
+      document.getElementById('calcDepthM').value = (fsw / M_TO_FSW).toFixed(1);
+      runDiveCalculator();
+    }
+
+    function syncDepthFromM() {
+      const m = Math.max(0, Number(document.getElementById('calcDepthM').value) || 0);
+      document.getElementById('calcDepthFsw').value = Math.round(m * M_TO_FSW);
+      runDiveCalculator();
+    }
+
+    function runDiveCalculator() {
+      const mode = document.getElementById('calcMode').value;
+      const fsw = Math.max(0, Number(document.getElementById('calcDepthFsw').value) || 0);
+      const plannedMin = Math.max(1, Number(document.getElementById('calcPlannedMin').value) || 1);
+      const currentKt = Math.max(0, Number(document.getElementById('calcCurrent').value) || 0);
+      const tempC = Number(document.getElementById('calcTempC').value);
+      const cylType = document.getElementById('calcCylType').value;
+      const ratedCuft = Math.max(1, Number(document.getElementById('calcRatedCuft').value) || 80);
+      const fillPsi = Math.max(0, Number(document.getElementById('calcFillPsi').value) || 3000);
+      const rmv = Math.max(0.1, Number(document.getElementById('calcRmv').value) || 1.4);
+      const enclosed = document.getElementById('calcEnclosed').checked;
+
+      // Exact USN ATA formula: (Depth fsw + 33) / 33
+      const ata = (fsw + 33) / 33;
+      document.getElementById('calcAtaDisplay').textContent = Number.isFinite(ata) ? `${ata.toFixed(2)} ATA` : '1.00 ATA';
+
+      let normalLimit = 130;
+      let maxLimit = 190;
+      let limitDesc = '정상 130 fsw / 최대 190 fsw (무감압 원칙)';
+      let minTeam = '최소 4명 (감독관·잠수사·텐더/짝·대기잠수사)';
+
+      if (mode === 'SSDS_AIR') {
+        normalLimit = 190;
+        maxLimit = 285;
+        limitDesc = '정상 190 fsw / 최대 285 fsw';
+        minTeam = '최소 6명 (USN Ch.8 표면공급 공기)';
+      } else if (mode === 'SSDS_HEO2') {
+        normalLimit = 300;
+        maxLimit = 380;
+        limitDesc = '정상 300 fsw(30분) / 최대 380 fsw';
+        minTeam = '최소 12~14명 (DMT·Master Diver 포함)';
+      }
+
+      document.getElementById('calcLimitText').textContent = limitDesc;
+      document.getElementById('calcMinTeamText').textContent = minTeam;
+
+      // SCUBA Air Duration Calculation (USN Ch.7)
+      // Reserve PSI: Single = 500 psi, Manifold Twin = 250 psi
+      const reservePsi = cylType === 'SINGLE' ? 500 : 250;
+      const usablePsi = Math.max(0, fillPsi - reservePsi);
+      // Standard rated pressure 3000 psi volume scaling (safe finite math)
+      const availableGasScf = (usablePsi / 3000) * ratedCuft;
+      const durationMin = (ata > 0 && rmv > 0) ? (availableGasScf / (rmv * ata)) : 0;
+
+      const airDurEl = document.getElementById('calcAirDurationText');
+      if (mode === 'SCUBA') {
+        airDurEl.textContent = Number.isFinite(durationMin)
+          ? `약 ${durationMin.toFixed(1)}분 (예비잔압 ${reservePsi}psi 제외)`
+          : '계산 불가';
+      } else {
+        airDurEl.textContent = '표면공급식 연속 공급 (EGS 별도 확보)';
+      }
+
+      // Verdict & Alerts
+      const alerts = [];
+      let verdict = '정상 작전 범위 내 (안전수칙 10,000% 준수 하 시행)';
+      let verdictColor = 'text-emerald-400';
+
+      if (fsw > maxLimit) {
+        verdict = `[투입 불가] 기법 최대 수심 한계(${maxLimit} fsw) 초과!`;
+        verdictColor = 'text-red-400';
+        alerts.push({ level: 'red', msg: `예정 수심(${fsw} fsw)이 선택한 잠수기법의 절대 최대 한계(${maxLimit} fsw)를 초과했습니다. 상위 잠수기법(SSDS 공기 또는 HeO₂ 혼합기체)으로 전환해야 합니다.` });
+      } else if (fsw > normalLimit || (mode === 'SSDS_HEO2' && plannedMin > 30)) {
+        verdict = `[주의·제한 승인 필요] 정상 작전 한계(${normalLimit} fsw${mode==='SSDS_HEO2'?' / 30분':''}) 초과`;
+        verdictColor = 'text-amber-400';
+        alerts.push({ level: 'amber', msg: `정상 작전 한계(${normalLimit} fsw${mode==='SSDS_HEO2'?' / 체류 30분':''})를 초과하므로 지휘관 특별 승인 및 강화된 감압·챔버 대비가 요구됩니다.` });
+      }
+
+      if (mode === 'SCUBA' && plannedMin > durationMin) {
+        alerts.push({ level: 'red', msg: `[공기 부족 경보] 예정 체류시간(${plannedMin}분)이 SCUBA 가용 호흡시간(${durationMin.toFixed(1)}분, 잔압 ${reservePsi}psi 기준)을 초과합니다! 즉시 체류시간 단축 또는 SSDS 전환이 필요합니다.` });
+      }
+
+      // Mandatory 60 fsw or Enclosed Space EGS Alert
+      if (fsw > 60 || enclosed) {
+        alerts.push({
+          level: 'red',
+          msg: `[필수 적색 경보] 수심 60 fsw 초과(${fsw} fsw) 또는 밀폐공간 진입 임무: 비상가스공급장치(EGS) 필수 착용 및 입구 텐딩 다이버 필수 배치! (USN Ch.8-3.2.3 & App.2C-2)`
+        });
+      }
+
+      // Current > 1 knot Alert
+      if (currentKt > 1.0) {
+        alerts.push({
+          level: 'amber',
+          msg: `[조류 황색 경보] 유속 1노트 초과(${currentKt} kt): 사전 ORM 필수 수행 및 텐딩라인(Tending Line) / 표면부이 운용 권고! (USN Ch.7)`
+        });
+      }
+
+      // Cold Water <= 37°F (2.8°C) Alert
+      if (!Number.isNaN(tempC) && tempC <= 2.8) {
+        alerts.push({
+          level: 'red',
+          msg: `[저수온 동결 경보] 수온 37°F(2.8°C) 이하(${tempC}°C): 레귤레이터 동결 방지 이중 1단 호흡기 구성 및 짝잠수 + 표면 텐딩 필수! (USN Ch.11)`
+        });
+      }
+
+      const vEl = document.getElementById('calcVerdictTitle');
+      vEl.textContent = verdict;
+      vEl.className = `text-base sm:text-lg font-extrabold mt-0.5 ${verdictColor}`;
+
+      const alertBox = document.getElementById('calcAlertsContainer');
+      if (!alerts.length) {
+        alertBox.innerHTML = `<div class="p-3 rounded-xl bg-emerald-950/60 border border-emerald-700 text-xs text-emerald-200 font-semibold">특이 한계 초과 경보 없음. 입수 전 2인 무결성 점검을 수행하십시오.</div>`;
+      } else {
+        alertBox.innerHTML = alerts.map(a => `
+          <div class="p-3 rounded-xl border text-xs font-bold leading-relaxed ${a.level === 'red' ? 'bg-red-950/80 border-red-500 text-red-100' : 'bg-amber-950/80 border-amber-500 text-amber-100'}">
+            ${a.msg}
+          </div>
+        `).join('');
+      }
+    }
+
+    function updateTcrmBadge() {
+      const chks = document.querySelectorAll('.tcrm-chk');
+      const done = Array.from(chks).filter(c => c.checked).length;
+      const b = document.getElementById('tcrmStatusBadge');
+      b.textContent = `${done}/${chks.length} 완료`;
+      b.className = done === 4
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
+        : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+    }
+
+    // --- [Smart Tool 4] [별표 3] Equipment Safety & [별지 3] Dive Log ---
+    function updateEquipCheck() {
+      const chks = document.querySelectorAll('.eq-chk');
+      const done = Array.from(chks).filter(c => c.checked).length;
+      const pct = Math.round((done / chks.length) * 100);
+      const b = document.getElementById('equipCheckBadge');
+      b.textContent = `점검 ${pct}% (${done}/${chks.length})`;
+      b.className = pct === 100
+        ? 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800'
+        : 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800';
+    }
+
+    function renderDiveLogPreview() {
+      const dt = document.getElementById('logDate').value;
+      const title = document.getElementById('logTitle').value;
+      const method = document.getElementById('logMethod').value;
+      const gas = document.getElementById('logGas').value;
+      const inT = document.getElementById('logInTime').value;
+      const outT = document.getElementById('logOutTime').value;
+      const sPress = document.getElementById('logStartPress').value;
+      const ePress = document.getElementById('logEndPress').value;
+      const depth = document.getElementById('logDepth').value;
+      const env = document.getElementById('logEnv').value;
+      const sup = document.getElementById('logSup').value;
+      const diver = document.getElementById('logDiver').value;
+      const buddy = document.getElementById('logBuddy').value;
+      const standby = document.getElementById('logStandby').value;
+      const hazrep = document.getElementById('logHazrep').value;
+
+      let totalMinStr = '-';
+      if (inT && outT) {
+        const [ih, im] = inT.split(':').map(Number);
+        const [oh, om] = outT.split(':').map(Number);
+        let diff = (oh * 60 + om) - (ih * 60 + im);
+        if (diff < 0) diff += 1440;
+        if (Number.isFinite(diff)) totalMinStr = `${diff}분`;
+      }
+
+      const logText = [
+        `==================================================================`,
+        `[중앙해양특수구조단 잠수실적 로그북 - 운영규칙 별지 제3호 서식 준거]`,
+        `• 법정 보존기한: 3년 의무 보관 (운영규칙 제13조·제31조 / 재난안전법 제70조)`,
+        `==================================================================`,
+        `1. 일자 / 건명: ${dt} | ${title}`,
+        `2. 잠수방법 / 사용기체: ${method} | ${gas}`,
+        `3. 입·출수 시각: 입수 ${inT} ~ 출수 ${outT} (총 잠수시간: ${totalMinStr})`,
+        `4. 기체 압력: 입수 전 ${sPress} → 출수 후 잔압 ${ePress}`,
+        `5. 수심 기록: 최대 / 평균수심 [ ${depth} ]`,
+        `6. 현장 해상환경(시야·수온·물때·파고): ${env}`,
+        `7. 편성 인원 실명:`,
+        `   - 잠수감독관: ${sup} | 주잠수사: ${diver}`,
+        `   - 짝잠수사(텐더): ${buddy} | 대기잠수사: ${standby}`,
+        `8. 비처벌적 아차사고·장비 특이사항 (USN HAZREPS / FAR 학습 기록):`,
+        `   - ${hazrep || '특이사항 없음'}`,
+        `==================================================================`
+      ].join('\n');
+
+      document.getElementById('diveLogPreviewBox').textContent = logText;
+    }
+
+    function copyDiveLogText() {
+      copyTextSafe(document.getElementById('diveLogPreviewBox').textContent, '3년 보관용 표준 잠수 로그북 텍스트가 복사되었습니다.');
+    }
+
+    // =========================================================================
+    // 12. STORAGE, EXPORT (JSON/CSV), IMPORT & RESET
+    // =========================================================================
+    function saveRecordsToStorage() {
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(recordsDB));
+    }
+
+    function loadDemoDataset(showNotification = false) {
+      recordsDB = getDefaultDemoRecords();
+      activeRecordId = recordsDB[0].id; // KCG-SRT-01 Pre-test first so user sees weak items & Pre/Post pair!
+      saveRecordsToStorage();
+      updateHubMetrics();
+      populateRecordSelectors();
+      if (currentMainTab === 'tab2') renderAnalyticsDashboard();
+      if (currentMainTab === 'tab3') renderCycleWorkflow();
+      if (showNotification) {
+        showToast('본단 특수구조팀 데모 샘플 데이터(1~4반·지원 12건, 1·2차 재진단 비교 사례 포함)가 로드되었습니다.', 'success');
+      }
+    }
+
+    function exportRecordsJSON() {
+      const payload = {
+        platform: '중앙해양특수구조단 안전문화 통합척도 플랫폼',
+        exportedAt: new Date().toISOString(),
+        records: recordsDB,
+        ipoCards,
+        cycleWorkState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KCG_SafetyCulture_DB_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('전체 진단 DB가 JSON 파일로 내보내기 되었습니다.', 'success');
+    }
+
+    function exportRecordsCSV() {
+      const headers = ['ID','일시','차수','식별코드','소속반','직책','경력','총점','평균','등급', ...Array.from({length:25}, (_,i)=>`Q${i+1}`)];
+      const rows = recordsDB.map(r => {
+        const st = computeRecordStats(r);
+        return [
+          r.id, r.timestamp, `"${r.phase}"`, r.code, r.squad, `"${r.role}"`, `"${r.career}"`,
+          st.total, st.avg.toFixed(2), `"Lv.${st.level}"`,
+          ...r.answers
+        ].join(',');
+      });
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KCG_SafetyCulture_Records_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('팀 누적 진단 데이터가 CSV(엑셀 호환) 파일로 저장되었습니다.', 'success');
+    }
+
+    function importRecordsJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          const importedList = Array.isArray(data) ? data : data.records;
+          if (!Array.isArray(importedList)) {
+            showToast('유효한 진단 데이터 JSON 형식이 아닙니다.', 'error');
+            return;
+          }
+          recordsDB = importedList;
+          if (data.ipoCards) ipoCards = data.ipoCards;
+          if (data.cycleWorkState) cycleWorkState = data.cycleWorkState;
+          activeRecordId = recordsDB[0] ? recordsDB[0].id : null;
+          saveRecordsToStorage();
+          localStorage.setItem(STORAGE_KEY_IPO, JSON.stringify(ipoCards));
+          saveCycleState();
+          updateHubMetrics();
+          renderIpoKanban();
+          if (currentMainTab === 'tab2') renderAnalyticsDashboard();
+          if (currentMainTab === 'tab3') renderCycleWorkflow();
+          showToast(`총 ${recordsDB.length}건의 진단 기록을 성공적으로 가져왔습니다.`, 'success');
+        } catch (err) {
+          showToast('JSON 파일 읽기 중 오류가 발생했습니다.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetAll() {
+      openConfirmModal(
+        '플랫폼 데이터 초기화 확인',
+        '저장된 누적 진단 데이터와 큐레이션 기록을 초기화하고 기본 데모 샘플(12명) 상태로 복원하시겠습니까?',
+        () => {
+          localStorage.removeItem(STORAGE_KEY_RECORDS);
+          localStorage.removeItem(STORAGE_KEY_IPO);
+          localStorage.removeItem(STORAGE_KEY_CUSTOM_MODULES);
+          localStorage.removeItem(STORAGE_KEY_CYCLE_LOGS);
+          currentSurveyAnswers = {};
+          customScaleModules = [];
+          cycleWorkState = {};
+          ipoCards = getDefaultIpoCards();
+          loadDemoDataset(false);
+          renderSurveyQuestions();
+          renderIpoKanban();
+          switchMainTab('tab0');
+          showToast('플랫폼이 초기 데모 상태로 깨끗하게 복원되었습니다.', 'info');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 13. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function() {
+      // Load persisted records or initialize rich demo dataset
+      try {
+        const savedRecs = localStorage.getItem(STORAGE_KEY_RECORDS);
+        recordsDB = savedRecs ? JSON.parse(savedRecs) : getDefaultDemoRecords();
+        if (!Array.isArray(recordsDB) || recordsDB.length === 0) {
+          recordsDB = getDefaultDemoRecords();
+        }
+      } catch (e) {
+        recordsDB = getDefaultDemoRecords();
+      }
+      activeRecordId = recordsDB[0].id;
+
+      try {
+        const savedIpo = localStorage.getItem(STORAGE_KEY_IPO);
+        ipoCards = savedIpo ? JSON.parse(savedIpo) : getDefaultIpoCards();
+      } catch (e) {
+        ipoCards = getDefaultIpoCards();
+      }
+
+      try {
+        const savedMods = localStorage.getItem(STORAGE_KEY_CUSTOM_MODULES);
+        customScaleModules = savedMods ? JSON.parse(savedMods) : [];
+      } catch (e) {
+        customScaleModules = [];
+      }
+
+      try {
+        const savedCycle = localStorage.getItem(STORAGE_KEY_CYCLE_LOGS);
+        cycleWorkState = savedCycle ? JSON.parse(savedCycle) : {};
+      } catch (e) {
+        cycleWorkState = {};
+      }
+
+      // Render all modules
+      updateHubMetrics();
+      renderSurveyQuestions();
+      populateRecordSelectors();
+      updateQueryBuilder();
+      renderIpoKanban();
+      runDiveCalculator();
+      renderDiveLogPreview();
+      switchMainTab('tab0');
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
